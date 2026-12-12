@@ -16,3 +16,10 @@ Status: accepted (P0)
 ## Consequences
 Symmetric secret shared by all services is fine for a single trust domain demo; a real
 system would use asymmetric keys (RS256/EdDSA) so only the issuer can sign.
+
+## Update (P1): HttpOnly cookie
+`POST /api/property/auth/demo-login` sets the JWT as an `HttpOnly; SameSite=Lax` cookie
+(`Secure` behind HTTPS). All services sit behind one origin (the Caddy gateway), so the
+browser sends it to every service automatically and JavaScript never handles the
+token (XSS cannot steal it). SameSite=Lax blocks cross-site POSTs, which covers CSRF for
+this demo. The token is also returned in the body for API clients and tests.

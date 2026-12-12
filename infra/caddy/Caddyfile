@@ -23,9 +23,16 @@
 			flush_interval -1
 		}
 	}
-	# Local stand-in for img.<domain> (Cloudflare -> imgproxy) used in production.
-	handle_path /img/* {
+	# Images: /img/<preset>/<object key>  ->  imgproxy /insecure/<preset>/plain/<key>
+	# (imgproxy prefixes keys with s3://<bucket>/). Locally this is same-origin; in
+	# production the same route serves img.<domain> behind Cloudflare's cache.
+	@img path_regexp img ^/img/(w[0-9]+)/(.+)$
+	handle @img {
+		rewrite * /insecure/{re.img.1}/plain/{re.img.2}
 		reverse_proxy imgproxy:8080
+	}
+	handle /img/* {
+		respond 404
 	}
 	handle {
 		reverse_proxy frontend:3000

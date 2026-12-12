@@ -246,15 +246,20 @@ services:
     image: darthsim/imgproxy:v4.0.27
     restart: unless-stopped
     environment:
-      IMGPROXY_KEY: ${IMGPROXY_KEY:?run make env}
-      IMGPROXY_SALT: ${IMGPROXY_SALT:?run make env}
+      # Presets-only + allowed source = no URL signing needed: clients can only ask
+      # for our named sizes of objects in our bucket (see ADR 0006).
+      IMGPROXY_ONLY_PRESETS: "true"
+      IMGPROXY_PRESETS: >-
+        w320=rs:fit:320:0/f:webp/q:75,w480=rs:fit:480:0/f:webp/q:75,w720=rs:fit:720:0/f:webp/q:78,w960=rs:fit:960:0/f:webp/q:80,w1440=rs:fit:1440:0/f:webp/q:80
+      IMGPROXY_BASE_URL: s3://${S3_BUCKET}/
+      IMGPROXY_ALLOWED_SOURCES: s3://${S3_BUCKET}/
       IMGPROXY_USE_S3: "true"
       IMGPROXY_S3_ENDPOINT: http://garage:3900
       IMGPROXY_S3_REGION: garage
       IMGPROXY_S3_ENDPOINT_USE_PATH_STYLE: "true"
       AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID}
       AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
-      IMGPROXY_TTL: "31536000"
+      IMGPROXY_TTL: "31536000"  # Cache-Control max-age for the CDN / browser
     depends_on: [garage]
     healthcheck:
       test: ["CMD", "imgproxy", "health"]

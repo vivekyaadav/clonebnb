@@ -1,7 +1,7 @@
 """Usage: python -m seed <service>
 
 Idempotent: safe to run repeatedly. P0 provides the runner; data sets arrive with
-their phases (P1: users/listings/photos, P2: bookings, P4: reviews/wishlists).
+their phases (P1: users/listings/photos/reviews, P2: bookings).
 """
 
 import argparse
@@ -15,7 +15,9 @@ log = logging.getLogger("seed")
 
 
 def seed_property(db: Database) -> None:
-    log.info("property: nothing to seed yet (P1 adds hosts, guests, ~60 listings)")
+    from seed import property as property_seed
+
+    property_seed.run(db)
 
 
 def seed_booking(db: Database) -> None:

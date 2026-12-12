@@ -20,6 +20,17 @@ def test_migrations_create_schema(tmp_path):
         "alembic_version",
         "outbox",
         "processed_events",
+        "users",
+        "listings",
+        "listing_photos",
+        "amenities",
+        "listing_amenities",
+        "categories",
+        "listing_categories",
+        "reviews",
+        "review_eligibility",
+        "wishlists",
+        "wishlist_items",
     }
     engine.dispose()
 
