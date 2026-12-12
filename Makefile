@@ -2,13 +2,16 @@
 PROFILE ?= dev
 DC := docker compose -f infra/docker-compose.yml --env-file .env
 
-.PHONY: help env build up down restart ps logs seed test test-backend test-frontend garage-init clean
+.PHONY: help env hooks build up down restart ps logs seed test test-backend test-frontend garage-init clean
 
 help: ## List commands
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  %-15s %s\n",$$1,$$2}'
 
 .env:
 	@infra/scripts/gen-env.sh
+
+hooks: ## Enable repo git hooks (blocks AI attribution trailers in commit messages)
+	git config core.hooksPath .githooks
 
 env: .env ## Create .env with generated secrets (never overwrites)
 
