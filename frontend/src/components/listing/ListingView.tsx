@@ -3,6 +3,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { Award, CalendarCheck, DoorOpen, Heart, Share, Star } from "lucide-react";
 
+import { InlineCalendar } from "@/components/booking/InlineCalendar";
+import { MobileReserveBar } from "@/components/booking/MobileReserveBar";
+import { ReserveCard } from "@/components/booking/ReserveCard";
+import { useStay } from "@/components/booking/useStay";
 import { Avatar } from "@/components/ui/Avatar";
 import { api, ApiError, type ListingDetail } from "@/lib/api";
 import { formatRating, isGuestFavourite, plural, roomTypeLabel, yearsSince } from "@/lib/format";
@@ -12,7 +16,6 @@ import { Description } from "./Description";
 import { ListingSkeleton } from "./ListingSkeleton";
 import { LocationMap } from "./LocationMap";
 import { PhotoGrid } from "./PhotoGrid";
-import { ReserveCard } from "./ReserveCard";
 import { Reviews } from "./Reviews";
 
 function Highlights({ listing: l }: { listing: ListingDetail }) {
@@ -91,9 +94,14 @@ export function ListingView({ id }: { id: string }) {
     );
   }
 
+  return <LoadedListing listing={l} />;
+}
+
+function LoadedListing({ listing: l }: { listing: ListingDetail }) {
+  const stay = useStay(l);
   const years = yearsSince(l.host.host_since);
   return (
-    <article className="mx-auto max-w-[1120px] px-6 pb-12 pt-6 md:px-10 xl:px-0">
+    <article className="mx-auto max-w-[1120px] px-6 pb-28 pt-6 md:px-10 lg:pb-12 xl:px-0">
       <div className="mb-6 flex items-end justify-between gap-4">
         <h1 className="text-[26px] font-semibold leading-8">{l.title}</h1>
         <div className="hidden shrink-0 gap-2 text-sm font-semibold md:flex">
@@ -143,15 +151,17 @@ export function ListingView({ id }: { id: string }) {
           <div className="border-t border-zinc-200">
             <Amenities amenities={l.amenities} />
           </div>
+          <InlineCalendar stay={stay} city={l.city} />
         </div>
         <aside className="hidden lg:block">
-          <ReserveCard listing={l} />
+          <ReserveCard listing={l} stay={stay} />
         </aside>
       </div>
 
       <Reviews listing={l} />
       <LocationMap lat={l.lat} lng={l.lng} label={`${l.city}, ${l.state}, ${l.country}`} />
       <MeetHost listing={l} />
+      <MobileReserveBar listing={l} stay={stay} />
     </article>
   );
 }

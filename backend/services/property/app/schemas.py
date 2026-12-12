@@ -88,6 +88,12 @@ class ListingDetail(ListingCard):
     ratings: RatingBreakdown | None
 
 
+class HostListingDetail(ListingDetail):
+    """Host-only view: includes the street address (public pages show the city only)."""
+
+    address: str
+
+
 class Review(ORM):
     id: str
     rating: int

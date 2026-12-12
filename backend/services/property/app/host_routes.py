@@ -131,12 +131,14 @@ def _own_listing(session: Session, listing_id: str, user: CurrentUser) -> m.List
     return listing
 
 
-def _detail(session: Session, listing: m.Listing) -> s.ListingDetail:
+def _detail(session: Session, listing: m.Listing) -> s.HostListingDetail:
     # Serialize inside the session so lazy attributes are still loadable.
-    return s.ListingDetail.model_validate(listing_detail(session, listing))
+    return s.HostListingDetail.model_validate(
+        {**listing_detail(session, listing), "address": listing.address}
+    )
 
 
-@router.get("/listings", response_model=list[s.ListingDetail])
+@router.get("/listings", response_model=list[s.HostListingDetail])
 def my_listings(user: HostUser, db: Db):
     with db.read() as session:
         listings = session.scalars(
@@ -152,13 +154,13 @@ def my_listings(user: HostUser, db: Db):
         return [_detail(session, li) for li in listings]
 
 
-@router.get("/listings/{listing_id}", response_model=s.ListingDetail)
+@router.get("/listings/{listing_id}", response_model=s.HostListingDetail)
 def my_listing(listing_id: str, user: HostUser, db: Db):
     with db.read() as session:
         return _detail(session, _own_listing(session, listing_id, user))
 
 
-@router.post("/listings", response_model=s.ListingDetail, status_code=status.HTTP_201_CREATED)
+@router.post("/listings", response_model=s.HostListingDetail, status_code=status.HTTP_201_CREATED)
 def create_listing(body: ListingIn, user: HostUser, db: Db, exists: Checker):
     with db.write() as session:
         if session.get(m.User, user.id) is None:
@@ -184,7 +186,7 @@ def create_listing(body: ListingIn, user: HostUser, db: Db, exists: Checker):
         return _detail(session, listing)
 
 
-@router.put("/listings/{listing_id}", response_model=s.ListingDetail)
+@router.put("/listings/{listing_id}", response_model=s.HostListingDetail)
 def update_listing(listing_id: str, body: ListingUpdate, user: HostUser, db: Db, exists: Checker):
     with db.write() as session:
         listing = _own_listing(session, listing_id, user)

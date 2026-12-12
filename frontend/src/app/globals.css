@@ -26,3 +26,33 @@ body {
     display: none;
   }
 }
+
+/* Stay calendar (react-day-picker, unstyled + these rules) */
+.rdp-booked .rdp-day_button,
+.rdp-booked button {
+  text-decoration: line-through;
+  color: rgb(212 212 216);
+}
+.rdp-range-middle {
+  background: rgb(244 244 245);
+}
+.rdp-range-middle button {
+  border-radius: 0;
+  color: #222;
+}
+.rdp-range-start,
+.rdp-range-end {
+  background: linear-gradient(to right, transparent 50%, rgb(244 244 245) 50%);
+}
+.rdp-range-end {
+  background: linear-gradient(to left, transparent 50%, rgb(244 244 245) 50%);
+}
+.rdp-range-start.rdp-range-end {
+  background: none;
+}
+.rdp-range-start button,
+.rdp-range-end button {
+  background: #222;
+  color: #fff !important;
+  text-decoration: none;
+}

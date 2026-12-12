@@ -243,3 +243,12 @@ def test_cookie_secure_only_over_https(app):
     with TestClient(app) as c:
         cookie = c.post(f"{P}/auth/demo-login", json={"user_id": uid}).headers["set-cookie"]
         assert "Secure" not in cookie
+
+
+def test_host_detail_includes_address_public_detail_does_not(client, hosts):
+    h1, _, _ = hosts
+    created = client.post(f"{P}/host/listings", json=body(), headers=h1).json()
+    assert created["address"]
+    got = client.get(f"{P}/host/listings/{created['id']}", headers=h1).json()
+    assert got["address"] == created["address"]
+    assert "address" not in client.get(f"{P}/listings/{created['id']}").json()
