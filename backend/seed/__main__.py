@@ -21,7 +21,9 @@ def seed_property(db: Database) -> None:
 
 
 def seed_booking(db: Database) -> None:
-    log.info("booking: nothing to seed yet (P2 adds past + future bookings)")
+    from seed import booking as booking_seed
+
+    booking_seed.run(db)
 
 
 SEEDERS = {

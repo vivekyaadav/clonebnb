@@ -20,6 +20,11 @@ def test_migrations_create_schema(tmp_path):
         "alembic_version",
         "outbox",
         "processed_events",
+        "listing_snapshot",
+        "listing_calendar",
+        "bookings",
+        "booked_nights",
+        "payments",
     }
     engine.dispose()
 
@@ -28,6 +33,8 @@ def test_migrations_create_schema(tmp_path):
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "booking.db"))
     monkeypatch.setenv("OUTBOX_RELAY_ENABLED", "false")
+    monkeypatch.setenv("CONSUMER_ENABLED", "false")
+    monkeypatch.setenv("SCHEDULER_ENABLED", "false")
     settings_mod = importlib.import_module("services.booking.app.settings")
     settings_mod.get_settings.cache_clear()
     main = importlib.reload(importlib.import_module("services.booking.app.main"))

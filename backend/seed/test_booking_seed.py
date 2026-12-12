@@ -1,0 +1,58 @@
+"""The booking seed against a migrated bookings.db whose snapshots come from the
+real property seed's events (applied through the real consumer handler)."""
+
+from pathlib import Path
+
+from sqlalchemy import func, select
+
+from seed.generate import generate
+from shared.db import Database
+from shared.events import EventEnvelope
+from shared.migrations import upgrade_to_head
+
+BOOKING_INI = Path(__file__).resolve().parents[1] / "services/booking/alembic.ini"
+
+
+def test_booking_seed(tmp_path):
+    from seed import booking as booking_seed
+    from services.booking.app.listing_events import apply_property_event
+    from services.booking.app.models import BookedNight, Booking, Outbox
+
+    path = str(tmp_path / "bookings.db")
+    upgrade_to_head(BOOKING_INI, path)
+    db = Database(path)
+    data = generate()
+    with db.write() as s:
+        for li in data.listings:
+            env = EventEnvelope(
+                event_type="listing.created",
+                aggregate_id=li.id,
+                version=1,
+                payload={
+                    "listing_id": li.id,
+                    "host_id": li.host_id,
+                    "title": li.title,
+                    "price_per_night": li.price_per_night,
+                    "cleaning_fee": li.cleaning_fee,
+                    "max_guests": li.max_guests,
+                    "min_nights": li.min_nights,
+                    "status": "published",
+                    "photos": [],
+                },
+            )
+            apply_property_event(s, env.model_dump(mode="json"))
+
+    booking_seed.run(db)
+    booking_seed.run(db)  # idempotent
+    reviews = [r for li in data.listings for r in li.reviews]
+    with db.read() as s:
+        past = s.scalars(select(Booking).where(Booking.status == "completed")).all()
+        assert {b.id for b in past} == {r.booking_id for r in reviews}
+        upcoming = s.scalar(
+            select(func.count()).select_from(Booking).where(Booking.status == "confirmed")
+        )
+        assert 25 <= upcoming <= 30
+        assert s.scalar(select(func.count()).select_from(Outbox)) == upcoming  # future only
+        nights = s.scalar(select(func.count()).select_from(BookedNight))
+        assert nights == sum(b.nights for b in s.scalars(select(Booking)))
+    db.dispose()
