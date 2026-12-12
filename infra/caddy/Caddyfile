@@ -1,0 +1,33 @@
+# Gateway: one origin for the browser. Each backend serves under the same
+# /api/<service>/ prefix it is routed on, so no path rewriting is needed.
+{
+	admin off
+	auto_https off
+}
+
+:80 {
+	encode zstd gzip
+
+	handle /api/property/* {
+		reverse_proxy property:8000
+	}
+	handle /api/booking/* {
+		reverse_proxy booking:8000
+	}
+	handle /api/search/* {
+		reverse_proxy search:8000
+	}
+	handle /api/notifications/* {
+		# flush immediately so Server-Sent Events are not buffered
+		reverse_proxy notification:8000 {
+			flush_interval -1
+		}
+	}
+	# Local stand-in for img.<domain> (Cloudflare -> imgproxy) used in production.
+	handle_path /img/* {
+		reverse_proxy imgproxy:8080
+	}
+	handle {
+		reverse_proxy frontend:3000
+	}
+}

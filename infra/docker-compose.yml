@@ -1,0 +1,307 @@
+# clonebnb stack. Always start with a profile (the Makefile does this):
+#   dev  : everything, single-node Elasticsearch            (make up)
+#   full : everything, 3-node Elasticsearch cluster          (make up PROFILE=full)
+#   tunnel: add Cloudflare Tunnel (needs CLOUDFLARE_TUNNEL_TOKEN), combine with dev/full
+#   test : backend test runner                               (make test)
+# Services without a profile are shared by every profile.
+# Image versions are pinned; check upstream before bumping.
+
+name: clonebnb
+
+x-backend: &backend
+  image: clonebnb-backend:dev
+  build:
+    context: ../backend
+    target: runtime
+  restart: unless-stopped
+  environment: &backend-env
+    JWT_SECRET: ${JWT_SECRET:?run make env}
+    LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    KAFKA_BOOTSTRAP: kafka:9092
+  depends_on: &backend-deps
+    kafka-init:
+      condition: service_completed_successfully
+  healthcheck: &backend-health
+    test: ["CMD", "true"]  # overridden per service
+    interval: 5s
+    timeout: 3s
+    retries: 20
+
+x-es-node: &es-node
+  image: elasticsearch:9.5.7
+  restart: unless-stopped
+  ulimits:
+    memlock: { soft: -1, hard: -1 }
+    nofile: { soft: 65536, hard: 65536 }
+  healthcheck:
+    test: ["CMD-SHELL", "curl -fs 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=2s' >/dev/null"]
+    interval: 10s
+    timeout: 5s
+    retries: 30
+
+x-es-env: &es-env
+  cluster.name: clonebnb
+  ES_JAVA_OPTS: -Xms512m -Xmx512m
+  bootstrap.memory_lock: "true"
+  # Internal network only (never published); auth is off to keep the demo simple.
+  xpack.security.enabled: "false"
+  xpack.ml.enabled: "false"
+  action.destructive_requires_name: "true"
+
+services:
+  # ---------------------------------------------------------------- gateway
+  gateway:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    ports:
+      - "${GATEWAY_PORT:-8080}:80"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on: [frontend, property, booking, search, notification, imgproxy]
+
+  frontend:
+    build: ../frontend
+    image: clonebnb-frontend:dev
+    restart: unless-stopped
+    environment:
+      NEXT_TELEMETRY_DISABLED: "1"
+      WATCHPACK_POLLING: "true"
+    volumes:
+      # hot reload: source from the host, dependencies + build cache from the image/volumes
+      - ../frontend:/app
+      - /app/node_modules
+      - /app/.next
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/ || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 20s
+
+  # ---------------------------------------------------------------- backend services
+  property:
+    <<: *backend
+    command: ["scripts/start.sh", "property"]
+    environment:
+      <<: *backend-env
+      DATABASE_PATH: /data/properties.db
+      S3_ENDPOINT: http://garage:3900
+      S3_BUCKET: ${S3_BUCKET}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
+    volumes: [property-data:/data]
+    healthcheck:
+      <<: *backend-health
+      test: ["CMD", "python", "scripts/healthcheck.py", "/api/property/healthz"]
+
+  booking:
+    <<: *backend
+    command: ["scripts/start.sh", "booking"]
+    environment:
+      <<: *backend-env
+      DATABASE_PATH: /data/bookings.db
+    volumes: [booking-data:/data]
+    healthcheck:
+      <<: *backend-health
+      test: ["CMD", "python", "scripts/healthcheck.py", "/api/booking/healthz"]
+
+  search:
+    <<: *backend
+    command: ["scripts/start.sh", "search"]
+    environment:
+      <<: *backend-env
+      ELASTICSEARCH_URL: http://elasticsearch:9200
+    healthcheck:
+      <<: *backend-health
+      test: ["CMD", "python", "scripts/healthcheck.py", "/api/search/healthz"]
+
+  search-ingestion:
+    <<: *backend
+    command: ["python", "-m", "services.search_ingestion.main"]
+    environment:
+      <<: *backend-env
+      ELASTICSEARCH_URL: http://elasticsearch:9200
+    healthcheck:
+      disable: true  # worker, no HTTP port
+
+  notification:
+    <<: *backend
+    command: ["scripts/start.sh", "notification"]
+    environment:
+      <<: *backend-env
+      DATABASE_PATH: /data/notifications.db
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+    volumes: [notification-data:/data]
+    healthcheck:
+      <<: *backend-health
+      test: ["CMD", "python", "scripts/healthcheck.py", "/api/notifications/healthz"]
+
+  # ---------------------------------------------------------------- Kafka (KRaft, single broker)
+  kafka:
+    image: apache/kafka:4.4.0
+    restart: unless-stopped
+    environment:
+      CLUSTER_ID: JIs-og0PQ5ezj5ExeTmMJg  # base64 UUID, fixed so the volume keeps matching
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    volumes: [kafka-data:/var/lib/kafka/data]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+
+  kafka-init:
+    image: apache/kafka:4.4.0
+    depends_on:
+      kafka: { condition: service_healthy }
+    restart: "no"
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        set -e
+        for t in property-events booking-events property-events.dlq booking-events.dlq; do
+          /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists \
+            --topic "$$t" --partitions 3 --replication-factor 1
+        done
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list
+
+  # ---------------------------------------------------------------- Elasticsearch
+  # Both topologies answer on the DNS name "elasticsearch" (network alias), so
+  # services do not care which profile is running.
+  es-single:
+    <<: *es-node
+    profiles: [dev]
+    environment:
+      <<: *es-env
+      node.name: es-single
+      discovery.type: single-node
+    volumes: [es-single-data:/usr/share/elasticsearch/data]
+    networks:
+      default: { aliases: [elasticsearch] }
+
+  es01:
+    <<: *es-node
+    profiles: [full]
+    environment: &es-cluster-env
+      <<: *es-env
+      node.name: es01
+      discovery.seed_hosts: es01,es02,es03
+      cluster.initial_master_nodes: es01,es02,es03
+    volumes: [es01-data:/usr/share/elasticsearch/data]
+    networks:
+      default: { aliases: [elasticsearch] }
+
+  es02:
+    <<: *es-node
+    profiles: [full]
+    environment:
+      <<: *es-cluster-env
+      node.name: es02
+    volumes: [es02-data:/usr/share/elasticsearch/data]
+    networks:
+      default: { aliases: [elasticsearch] }
+
+  es03:
+    <<: *es-node
+    profiles: [full]
+    environment:
+      <<: *es-cluster-env
+      node.name: es03
+    volumes: [es03-data:/usr/share/elasticsearch/data]
+    networks:
+      default: { aliases: [elasticsearch] }
+
+  # ---------------------------------------------------------------- object storage + images
+  garage:
+    image: dxflrs/garage:v2.6.0
+    restart: unless-stopped
+    environment:
+      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:?run make env}
+      GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN:?run make env}
+    volumes:
+      - ./garage/garage.toml:/etc/garage.toml:ro
+      - garage-meta:/var/lib/garage/meta
+      - garage-data:/var/lib/garage/data
+    healthcheck:
+      test: ["CMD", "/garage", "status"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  imgproxy:
+    image: darthsim/imgproxy:v4.0.27
+    restart: unless-stopped
+    environment:
+      IMGPROXY_KEY: ${IMGPROXY_KEY:?run make env}
+      IMGPROXY_SALT: ${IMGPROXY_SALT:?run make env}
+      IMGPROXY_USE_S3: "true"
+      IMGPROXY_S3_ENDPOINT: http://garage:3900
+      IMGPROXY_S3_REGION: garage
+      IMGPROXY_S3_ENDPOINT_USE_PATH_STYLE: "true"
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
+      IMGPROXY_TTL: "31536000"
+    depends_on: [garage]
+    healthcheck:
+      test: ["CMD", "imgproxy", "health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ---------------------------------------------------------------- mail (mock email)
+  mailpit:
+    image: axllent/mailpit:v1.35.0
+    restart: unless-stopped
+    ports:
+      - "${MAILPIT_UI_PORT:-8025}:8025"
+
+  # ---------------------------------------------------------------- public exposure
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.0
+    profiles: [tunnel]
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on: [gateway]
+
+  # ---------------------------------------------------------------- tests
+  backend-tests:
+    image: clonebnb-backend:test
+    build:
+      context: ../backend
+      target: dev
+    profiles: [test]
+    environment:
+      KAFKA_BOOTSTRAP: kafka:9092
+      RUFF_NO_CACHE: "true"  # source dir is read-only for the non-root test user
+    command: ["sh", "-c", "ruff check . && ruff format --check . && pytest -p no:cacheprovider"]
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+
+volumes:
+  property-data:
+  booking-data:
+  notification-data:
+  kafka-data:
+  es-single-data:
+  es01-data:
+  es02-data:
+  es03-data:
+  garage-meta:
+  garage-data:
