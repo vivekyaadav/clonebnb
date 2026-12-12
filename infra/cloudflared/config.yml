@@ -1,0 +1,13 @@
+# Cloudflare Tunnel "clonebnb". The token (CLOUDFLARE_TUNNEL_TOKEN in .env, never
+# committed) authenticates the connector; this file routes public hostnames to
+# services on the compose network. TLS terminates at Cloudflare.
+tunnel: b1546e0f-1e8a-4dda-b08e-4a96be7812ac
+no-autoupdate: true
+ingress:
+  # App + API: everything goes through the Caddy gateway.
+  - hostname: clonebnb.viveklabs.in
+    service: http://gateway:80
+  # Images straight to imgproxy (presets only, see ADR 0006); Cloudflare caches them.
+  - hostname: clonebnb-img.viveklabs.in
+    service: http://imgproxy:8080
+  - service: http_status:404

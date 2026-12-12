@@ -1,0 +1,15 @@
+# Hot-reload frontend (next dev) instead of the production build: make up FRONTEND=dev
+services:
+  frontend:
+    build:
+      context: ../frontend
+      target: dev
+    image: clonebnb-frontend:dev
+    environment:
+      NEXT_TELEMETRY_DISABLED: "1"
+      WATCHPACK_POLLING: "true"
+      NEXT_ALLOWED_DEV_ORIGINS: gateway,localhost,127.0.0.1,airbnb-dev,${DEV_HOST:-localhost}
+    volumes:
+      - ../frontend:/app
+      - /app/node_modules
+      - /app/.next

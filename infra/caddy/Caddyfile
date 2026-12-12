@@ -3,6 +3,11 @@
 {
 	admin off
 	auto_https off
+	servers {
+		# Trust X-Forwarded-* from cloudflared / the docker network, so backends see the
+		# public scheme (https) and host. Used for Secure cookies and presigned upload URLs.
+		trusted_proxies static private_ranges
+	}
 }
 
 :80 {
@@ -23,16 +28,22 @@
 			flush_interval -1
 		}
 	}
-	# Images: /img/<preset>/<object key>  ->  imgproxy /insecure/<preset>/plain/<key>
-	# (imgproxy prefixes keys with s3://<bucket>/). Locally this is same-origin; in
-	# production the same route serves img.<domain> behind Cloudflare's cache.
-	@img path_regexp img ^/img/(w[0-9]+)/(.+)$
-	handle @img {
-		rewrite * /insecure/{re.img.1}/plain/{re.img.2}
+	# Images (local/LAN): /img/insecure/<preset>/plain/<key> -> imgproxy. In production the
+	# browser uses https://clonebnb-img.viveklabs.in/... (tunnel -> imgproxy) instead.
+	handle_path /img/* {
 		reverse_proxy imgproxy:8080
 	}
-	handle /img/* {
-		respond 404
+	# Photo uploads: the browser PUTs to a presigned URL on this origin; Garage checks the
+	# signature (Host header is passed through unchanged). Only PUT under uploads/.
+	@upload {
+		method PUT
+		path /{$S3_BUCKET}/uploads/*
+	}
+	handle @upload {
+		request_body {
+			max_size 15MB
+		}
+		reverse_proxy garage:3900
 	}
 	handle {
 		reverse_proxy frontend:3000

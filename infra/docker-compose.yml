@@ -55,23 +55,22 @@ services:
     restart: unless-stopped
     ports:
       - "${GATEWAY_PORT:-8080}:80"
+    environment:
+      S3_BUCKET: ${S3_BUCKET}
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
     depends_on: [frontend, property, booking, search, notification, imgproxy]
 
   frontend:
-    build: ../frontend
-    image: clonebnb-frontend:dev
+    # Production build by default (what the public site serves). For hot reload use
+    # `make up FRONTEND=dev` (adds docker-compose.frontend-dev.yml).
+    build:
+      context: ../frontend
+      target: runtime
+      args:
+        NEXT_PUBLIC_IMG_BASE: ${PUBLIC_IMG_BASE:-/img}
+    image: clonebnb-frontend:prod
     restart: unless-stopped
-    environment:
-      NEXT_TELEMETRY_DISABLED: "1"
-      WATCHPACK_POLLING: "true"
-      NEXT_ALLOWED_DEV_ORIGINS: gateway,localhost,127.0.0.1,airbnb-dev,${DEV_HOST:-localhost}
-    volumes:
-      # hot reload: source from the host, dependencies + build cache from the image/volumes
-      - ../frontend:/app
-      - /app/node_modules
-      - /app/.next
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/ || exit 1"]
       interval: 10s
@@ -280,10 +279,13 @@ services:
     image: cloudflare/cloudflared:2026.12.0
     profiles: [tunnel]
     restart: unless-stopped
-    command: ["tunnel", "--no-autoupdate", "run"]
+    # Token via env (never on the command line / in the repo); routes from config.yml.
+    command: ["tunnel", "--config", "/etc/cloudflared/config.yml", "run"]
     environment:
-      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
-    depends_on: [gateway]
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?set CLOUDFLARE_TUNNEL_TOKEN in .env}
+    volumes:
+      - ./cloudflared/config.yml:/etc/cloudflared/config.yml:ro
+    depends_on: [gateway, imgproxy]
 
   # ---------------------------------------------------------------- tests
   backend-tests:

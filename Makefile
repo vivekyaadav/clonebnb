@@ -1,8 +1,12 @@
 # clonebnb developer commands. PROFILE=dev (single-node ES) or PROFILE=full (3-node ES).
 PROFILE ?= dev
-DC := docker compose -f infra/docker-compose.yml --env-file .env
+# FRONTEND=prod (production build, default) or dev (next dev with hot reload)
+FRONTEND ?= prod
+COMPOSE_FILES := -f infra/docker-compose.yml $(if $(filter dev,$(FRONTEND)),-f infra/docker-compose.frontend-dev.yml)
+DC := docker compose $(COMPOSE_FILES) --env-file .env
+EXTRA_PROFILES ?=
 
-.PHONY: help env hooks build up down restart ps logs seed test test-backend test-frontend garage-init clean
+.PHONY: help env hooks build up deploy down restart ps logs seed test test-backend test-frontend garage-init clean
 
 help: ## List commands
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  %-15s %s\n",$$1,$$2}'
@@ -24,9 +28,12 @@ OTHER_ES := $(if $(filter full,$(PROFILE)),es-single,es01 es02 es03)
 
 up: .env ## Start the stack (PROFILE=dev|full), wait until healthy, bootstrap Garage
 	@$(DC) --profile dev --profile full rm --stop --force $(OTHER_ES) >/dev/null 2>&1 || true
-	$(DC) --profile $(PROFILE) up -d --build --renew-anon-volumes --wait --wait-timeout 300
+	$(DC) --profile $(PROFILE) $(EXTRA_PROFILES) up -d --build --renew-anon-volumes --wait --wait-timeout 300
 	@infra/scripts/garage-init.sh
 	@echo "clonebnb is up: http://localhost:$$(grep ^GATEWAY_PORT .env | cut -d= -f2)  (mail UI: port $$(grep ^MAILPIT_UI_PORT .env | cut -d= -f2))"
+
+deploy: .env ## Start the stack + Cloudflare Tunnel (public URLs)
+	$(MAKE) up EXTRA_PROFILES="--profile tunnel"
 
 down: ## Stop the stack (keeps data volumes)
 	$(DC) --profile dev --profile full --profile tunnel --profile test down

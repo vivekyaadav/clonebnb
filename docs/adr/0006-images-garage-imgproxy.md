@@ -10,9 +10,13 @@ storage is Garage (S3-compatible).
 ## Decision
 - Originals live in the private Garage bucket `clonebnb-photos`. Only the property
   service (and imgproxy) hold S3 credentials.
-- Browsers request `/img/<preset>/<object key>` (production: `img.<domain>/...`).
-  Caddy rewrites that to imgproxy's `/insecure/<preset>/plain/<key>`; imgproxy reads
-  `s3://clonebnb-photos/<key>` (`IMGPROXY_BASE_URL`).
+- Image URLs are imgproxy-native: `<IMG_BASE>/insecure/<preset>/plain/<object key>`;
+  imgproxy reads `s3://clonebnb-photos/<key>` (`IMGPROXY_BASE_URL`).
+  - Production: `IMG_BASE = https://clonebnb-img.viveklabs.in`. The Cloudflare tunnel routes
+    that hostname straight to imgproxy and Cloudflare caches the responses at the edge.
+  - Local/LAN: `IMG_BASE = /img`; Caddy strips `/img` and proxies to imgproxy (same origin).
+  - (P1 used a Caddy rewrite from `/img/<preset>/<key>`. It was dropped in P2 so the public
+    image host needs no gateway hop.)
 - Presets only: `w320, w480, w720, w960, w1440` (fit to width, WebP, q75–80).
   `IMGPROXY_ONLY_PRESETS=true` + `IMGPROXY_ALLOWED_SOURCES=s3://clonebnb-photos/`.
 - **No URL signing.** Signing stops clients from asking for arbitrary processing or
@@ -23,9 +27,15 @@ storage is Garage (S3-compatible).
 - Next.js `<Image>` uses a custom loader that maps the requested width to the
   nearest preset, so `srcset` works without Next's own optimizer.
 
-## Verification (manual, P1)
-`/img/w320/<key>` → 200 `image/webp`, year-long cache header; a non-preset option,
-a missing object or a traversal attempt → 404.
+## Uploads (P2)
+Hosts upload with a presigned PUT (`POST /api/property/uploads/presign`). The URL is
+signed for the page's own origin, and Caddy forwards only `PUT /<bucket>/uploads/*` to Garage
+with the Host header unchanged, so the signature still verifies and no CORS is needed.
+Keys are `uploads/<user id>/<uuid7>.<ext>`; listings may only reference their host's own uploads.
+
+## Verification
+`/img/insecure/w320/plain/<key>` → 200 `image/webp`, `Cache-Control: max-age=31536000, public`;
+a non-preset option or a missing object → 4xx.
 
 ## Seed photo provenance
 `backend/seed/photos.json`: 213 CC0 photos from StockSnap.io found via the Openverse API
