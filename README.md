@@ -27,6 +27,20 @@ make help          # all commands
   in `.env` so the Next.js dev server serves its assets to that host.
 - Log in from the user menu: auth is mocked, so you just pick a seeded host or guest.
 
+## Frontend modes and deploy
+
+- `make up` serves the **production** frontend build; `make up FRONTEND=dev` runs `next dev` with hot reload.
+- `make deploy` = `make up` + the Cloudflare Tunnel (`infra/cloudflared/config.yml`):
+  `clonebnb.viveklabs.in` → Caddy gateway, `clonebnb-img.viveklabs.in` → imgproxy.
+  Needs `CLOUDFLARE_TUNNEL_TOKEN` and `PUBLIC_IMG_BASE=https://clonebnb-img.viveklabs.in` in `.env`.
+
+## Booking concurrency proof
+
+- Test: `services/booking/tests/test_concurrency.py`. 50 threads book the same dates and
+  exactly 1 × 201 and 49 × 409 come back (`make test-backend`). ADR 0007 explains why.
+- Live demo against a running stack:
+  `docker run --rm --network clonebnb_default -v $PWD/backend/scripts:/s:ro clonebnb-backend:test python /s/concurrency_demo.py http://gateway`
+
 ## Layout
 
 ```
