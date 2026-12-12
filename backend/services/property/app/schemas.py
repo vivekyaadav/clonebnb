@@ -105,6 +105,10 @@ class DemoLoginRequest(BaseModel):
     user_id: str
 
 
+class Session(BaseModel):
+    user: UserPublic | None
+
+
 class LoginResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"

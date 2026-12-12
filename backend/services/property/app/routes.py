@@ -15,7 +15,7 @@ from shared.deps import get_read_session
 
 from . import models as m
 from . import schemas as s
-from .auth import get_current_user
+from .auth import get_current_user, get_optional_user
 from .settings import API_PREFIX, Settings, get_settings
 
 router = APIRouter(prefix=API_PREFIX)
@@ -40,7 +40,8 @@ def _card(listing: m.Listing, max_photos: int | None = 6) -> dict:
 # ---------------------------------------------------------------- reference data
 @router.get("/categories", response_model=list[s.Category], tags=["reference"])
 def list_categories(db: DB):
-    return db.scalars(select(m.Category).order_by(m.Category.name)).all()
+    # Curated display order = insertion order; ids are UUIDv7 (monotonic), so sort by id.
+    return db.scalars(select(m.Category).order_by(m.Category.id)).all()
 
 
 @router.get("/amenities", response_model=list[s.Amenity], tags=["reference"])
@@ -209,6 +210,13 @@ def demo_login(
 @router.post("/auth/logout", status_code=status.HTTP_204_NO_CONTENT, tags=["auth"])
 def logout(response: Response):
     response.delete_cookie(COOKIE_NAME, path="/")
+
+
+@router.get("/auth/session", response_model=s.Session, tags=["auth"])
+def session(user: Annotated[CurrentUser | None, Depends(get_optional_user)], db: DB):
+    """Who is logged in, or user=null. Always 200, so the UI can check on every page
+    load without logging a 401 (an expired/invalid cookie is still a 401)."""
+    return {"user": db.get(m.User, user.id) if user else None}
 
 
 @router.get("/auth/me", response_model=s.UserPublic, tags=["auth"])

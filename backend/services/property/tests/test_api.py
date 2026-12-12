@@ -100,12 +100,14 @@ def test_demo_login_cookie_me_and_logout(client):
     users = client.get(f"{P}/auth/demo-users").json()
     host = next(u for u in users if u["is_host"])
     assert client.get(f"{P}/auth/me").status_code == 401
+    assert client.get(f"{P}/auth/session").json() == {"user": None}
 
     r = client.post(f"{P}/auth/demo-login", json={"user_id": host["id"]})
     assert r.status_code == 200 and r.json()["user"]["id"] == host["id"]
     set_cookie = r.headers["set-cookie"]
     assert COOKIE_NAME in set_cookie and "HttpOnly" in set_cookie and "SameSite=lax" in set_cookie
     assert client.get(f"{P}/auth/me").json()["id"] == host["id"]  # cookie sent automatically
+    assert client.get(f"{P}/auth/session").json()["user"]["id"] == host["id"]
 
     bearer = {"Authorization": f"Bearer {r.json()['access_token']}"}
     client.post(f"{P}/auth/logout")
