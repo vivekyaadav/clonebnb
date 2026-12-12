@@ -11,6 +11,10 @@
 }
 
 :80 {
+	# "host.example." (trailing dot) -> canonical host, same path. Comes via the tunnel.
+	@trailing_dot header_regexp dotted Host ^(.+)\.$
+	redir @trailing_dot https://{re.dotted.1}{uri} 308
+
 	encode zstd gzip
 
 	handle /api/property/* {

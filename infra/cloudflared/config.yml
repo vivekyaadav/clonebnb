@@ -10,4 +10,11 @@ ingress:
   # Images straight to imgproxy (presets only, see ADR 0006); Cloudflare caches them.
   - hostname: clonebnb-img.viveklabs.in
     service: http://imgproxy:8080
+  # Fully-qualified forms with a trailing dot (e.g. pasted from the end of a sentence):
+  # browsers send the dot in the Host header, so match them too; Caddy redirects
+  # them to the canonical hostname.
+  - hostname: clonebnb.viveklabs.in.
+    service: http://gateway:80
+  - hostname: clonebnb-img.viveklabs.in.
+    service: http://gateway:80
   - service: http_status:404
