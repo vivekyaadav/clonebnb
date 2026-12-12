@@ -4,6 +4,7 @@ import { Globe, Menu, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { Avatar } from "@/components/ui/Avatar";
 import { useLogout, useMe } from "@/lib/auth";
 
@@ -32,6 +33,7 @@ export function UserMenu() {
       <button aria-label="Language" className="hidden rounded-full p-3 hover:bg-zinc-100 md:block">
         <Globe size={18} />
       </button>
+      {me && <NotificationBell />}
       <div className="relative" ref={ref}>
         <button
           onClick={() => setOpen((o) => !o)}

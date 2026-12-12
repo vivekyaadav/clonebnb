@@ -5,12 +5,21 @@ import { ListingCardSkeleton } from "@/components/explore/ListingCard";
 import { ListingGrid } from "@/components/explore/ListingGrid";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { MobileSearch } from "@/components/search/MobileSearch";
 
-/** Explore page. Category filter comes from ?category= (read client-side, hence Suspense). */
+/**
+ * Explore page. Search state (category, where/dates/guests, filters, map viewport)
+ * lives in the URL and is read client-side, hence the Suspense boundaries.
+ */
 export default function Home() {
   return (
     <>
       <Header>
+        <div className="md:hidden">
+          <Suspense fallback={<div className="mx-6 mt-3 h-[58px] rounded-full border border-zinc-200" />}>
+            <MobileSearch />
+          </Suspense>
+        </div>
         <Suspense fallback={<div className="h-[78px]" />}>
           <CategoryBar />
         </Suspense>

@@ -3,15 +3,27 @@
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
+import { FiltersModal } from "@/components/search/FiltersModal";
+import { useSearchFilters } from "@/components/search/useSearchFilters";
 import { Icon } from "@/components/ui/Icon";
 import { api } from "@/lib/api";
+import { activeFilterCount, filtersToQuery } from "@/lib/search-api";
 
-/** Horizontal category strip; the active category lives in the URL (?category=slug). */
+/**
+ * Horizontal category strip + Filters button. The active category lives in the URL
+ * (?category=slug); switching category keeps the other search params.
+ */
 export function CategoryBar() {
-  const active = useSearchParams().get("category");
+  const { filters, apply } = useSearchFilters();
+  const active = filters.category;
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const badge = activeFilterCount(filters);
+  const hrefFor = (slug: string | null) => {
+    const q = filtersToQuery({ ...filters, category: slug });
+    return q ? `/?${q}` : "/";
+  };
   const { data: categories } = useQuery({ queryKey: ["categories"], queryFn: api.categories, staleTime: Infinity });
   const scroller = useRef<HTMLDivElement>(null);
   const scroll = (dir: number) => scroller.current?.scrollBy({ left: dir * 400, behavior: "smooth" });
@@ -32,7 +44,7 @@ export function CategoryBar() {
             return (
               <Link
                 key={c.slug}
-                href={isActive ? "/" : `/?category=${c.slug}`}
+                href={hrefFor(isActive ? null : c.slug)}
                 scroll={false}
                 className={`flex shrink-0 flex-col items-center gap-2 border-b-2 pb-3 pt-1 text-xs font-medium transition-colors ${
                   isActive
@@ -54,9 +66,29 @@ export function CategoryBar() {
           <ChevronRight size={14} />
         </button>
       </div>
-      <button className="mb-3 hidden shrink-0 items-center gap-2 rounded-xl border border-zinc-300 px-4 py-3 text-xs font-semibold hover:border-zinc-900 md:flex">
-        <SlidersHorizontal size={14} /> Filters
+      <button
+        type="button"
+        onClick={() => setFiltersOpen(true)}
+        className={`relative mb-3 flex shrink-0 items-center gap-2 rounded-xl border px-3 py-3 text-xs font-semibold hover:border-zinc-900 md:px-4 ${
+          badge ? "border-2 border-zinc-900 bg-zinc-50" : "border-zinc-300"
+        }`}
+      >
+        <SlidersHorizontal size={14} /> <span className="hidden md:inline">Filters</span>
+        {badge > 0 && (
+          <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-zinc-900 px-1 text-[10px] text-white">
+            {badge}
+          </span>
+        )}
       </button>
+      <FiltersModal
+        open={filtersOpen}
+        filters={filters}
+        onClose={() => setFiltersOpen(false)}
+        onApply={(f) => {
+          setFiltersOpen(false);
+          apply(f);
+        }}
+      />
     </div>
   );
 }

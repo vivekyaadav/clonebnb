@@ -1,12 +1,24 @@
-import { Heart, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import Link from "next/link";
 
+import { HeartButton } from "@/components/wishlists/HeartButton";
 import type { ListingCard as Listing } from "@/lib/api";
 import { formatMoney, formatRating, isGuestFavourite, plural } from "@/lib/format";
 
 import { PhotoCarousel } from "./PhotoCarousel";
 
-export function ListingCard({ listing, priority }: { listing: Listing; priority?: boolean }) {
+/** `stayTotal`/`nights` (search with dates) switch the price line to "₹X total · ₹Y night". */
+export function ListingCard({
+  listing,
+  priority,
+  stayTotal,
+  nights,
+}: {
+  listing: Listing;
+  priority?: boolean;
+  stayTotal?: number;
+  nights?: number;
+}) {
   const l = listing;
   return (
     <Link href={`/rooms/${l.id}`} className="group block">
@@ -17,9 +29,8 @@ export function ListingCard({ listing, priority }: { listing: Listing; priority?
             Guest favourite
           </span>
         )}
-        {/* Wishlists arrive in P4; the heart is visual until then. */}
-        <span className="absolute right-3 top-3" aria-hidden>
-          <Heart size={24} className="fill-black/50 stroke-white" strokeWidth={2} />
+        <span className="absolute right-2 top-2">
+          <HeartButton listingId={l.id} photoKey={l.photos[0]?.object_key} />
         </span>
       </div>
       <div className="mt-3 text-[15px] leading-5">
@@ -38,7 +49,16 @@ export function ListingCard({ listing, priority }: { listing: Listing; priority?
           {plural(l.bedrooms, "bedroom")} · {plural(l.beds, "bed")}
         </p>
         <p className="mt-1.5">
-          <span className="font-semibold">{formatMoney(l.price_per_night)}</span> night
+          {stayTotal != null && nights ? (
+            <>
+              <span className="font-semibold underline">{formatMoney(stayTotal)}</span> total
+              <span className="text-zinc-500"> · {formatMoney(l.price_per_night)} night</span>
+            </>
+          ) : (
+            <>
+              <span className="font-semibold">{formatMoney(l.price_per_night)}</span> night
+            </>
+          )}
         </p>
       </div>
     </Link>

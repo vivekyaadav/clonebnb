@@ -5,6 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
+import { PendingReviewsBanner } from "@/components/reviews/PendingReviewsBanner";
+import { ReviewModal } from "@/components/reviews/ReviewModal";
+import { usePendingReviews } from "@/components/reviews/usePendingReviews";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Tabs } from "@/components/ui/Tabs";
@@ -12,6 +15,7 @@ import { api, type Booking } from "@/lib/api";
 import { useMe } from "@/lib/auth";
 import { formatStay } from "@/lib/dates";
 import { formatMoney } from "@/lib/format";
+import type { PendingReview } from "@/lib/social-api";
 
 import { LoginPrompt } from "./LoginPrompt";
 import { useCancelBooking } from "./useCancelBooking";
@@ -24,6 +28,9 @@ export function TripsView() {
   const [tab, setTab] = useState<Tab>("upcoming");
   const [cancelling, setCancelling] = useState<Booking | null>(null);
   const cancel = useCancelBooking();
+  const pending = usePendingReviews();
+  const pendingByBooking = new Map((pending.data ?? []).map((p) => [p.booking_id, p]));
+  const [reviewing, setReviewing] = useState<PendingReview | null>(null);
 
   return (
     <div className="px-6 pb-16 pt-10 md:px-10 xl:px-20">
@@ -32,6 +39,7 @@ export function TripsView() {
         <LoginPrompt title="No trips booked… yet!" text="Log in to see your upcoming and past trips." />
       ) : (
         <>
+          <PendingReviewsBanner pending={pending.data ?? []} onWrite={setReviewing} />
           <Tabs<Tab>
             value={tab}
             onChange={setTab}
@@ -61,13 +69,18 @@ export function TripsView() {
             <ul className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
               {trips.data[tab].map((b) => (
                 <li key={b.id}>
-                  <TripCard booking={b} onCancel={tab === "upcoming" ? () => setCancelling(b) : undefined} />
+                  <TripCard
+                    booking={b}
+                    onCancel={tab === "upcoming" ? () => setCancelling(b) : undefined}
+                    onReview={tab === "past" && pendingByBooking.has(b.id) ? () => setReviewing(pendingByBooking.get(b.id)!) : undefined}
+                  />
                 </li>
               ))}
             </ul>
           )}
         </>
       )}
+      <ReviewModal stay={reviewing} onClose={() => setReviewing(null)} />
       <ConfirmDialog
         open={!!cancelling}
         title="Cancel reservation"
@@ -82,7 +95,7 @@ export function TripsView() {
   );
 }
 
-export function TripCard({ booking: b, onCancel }: { booking: Booking; onCancel?: () => void }) {
+export function TripCard({ booking: b, onCancel, onReview }: { booking: Booking; onCancel?: () => void; onReview?: () => void }) {
   return (
     <div>
       <Link href={`/trips/${b.id}`} className="block">
@@ -99,6 +112,11 @@ export function TripCard({ booking: b, onCancel }: { booking: Booking; onCancel?
       </Link>
       {onCancel && (
         <button onClick={onCancel} className="mt-2 text-sm font-semibold underline">Cancel reservation</button>
+      )}
+      {onReview && (
+        <button onClick={onReview} className="mt-3 rounded-lg border border-zinc-900 px-4 py-2 text-sm font-semibold hover:bg-zinc-50">
+          Write a review
+        </button>
       )}
     </div>
   );

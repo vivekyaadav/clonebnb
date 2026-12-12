@@ -8,11 +8,14 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { PriceBreakdown } from "@/components/booking/PriceBreakdown";
+import { ReviewModal } from "@/components/reviews/ReviewModal";
+import { usePendingReviews } from "@/components/reviews/usePendingReviews";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { api, ApiError } from "@/lib/api";
 import { useMe } from "@/lib/auth";
 import { formatStay, fromISODate, shortDate, today } from "@/lib/dates";
+import type { PendingReview } from "@/lib/social-api";
 
 import { LoginPrompt } from "./LoginPrompt";
 import { useCancelBooking } from "./useCancelBooking";
@@ -24,6 +27,8 @@ export function TripDetail({ id }: { id: string }) {
   const booking = useQuery({ queryKey: ["booking", id], queryFn: () => api.booking(id), enabled: !!me.data });
   const [confirmCancel, setConfirmCancel] = useState(false);
   const cancel = useCancelBooking();
+  const pending = usePendingReviews();
+  const [reviewing, setReviewing] = useState<PendingReview | null>(null);
 
   if (me.isPending) return null;
   if (!me.data) return <div className="mx-auto max-w-[1120px] px-6"><LoginPrompt title="Log in to see this trip" text="Trips are visible to the guest and the host." /></div>;
@@ -40,6 +45,7 @@ export function TripDetail({ id }: { id: string }) {
 
   const b = booking.data;
   const upcoming = b.status === "confirmed" && fromISODate(b.check_in) > today();
+  const reviewable = pending.data?.find((p) => p.booking_id === b.id) ?? null;
   const quote = { ...b, subtotal: b.nightly_rate * b.nights };
 
   return (
@@ -76,6 +82,11 @@ export function TripDetail({ id }: { id: string }) {
           <div className="mt-8 flex flex-wrap gap-4">
             <Link href={`/rooms/${b.listing_id}`} className="rounded-lg border border-zinc-900 px-6 py-3 font-semibold hover:bg-zinc-50">View listing</Link>
             <Link href="/trips" className="rounded-lg px-6 py-3 font-semibold underline hover:bg-zinc-100">All trips</Link>
+            {reviewable && (
+              <button onClick={() => setReviewing(reviewable)} className="rounded-lg bg-brand px-6 py-3 font-semibold text-white hover:brightness-95">
+                Write a review
+              </button>
+            )}
             {upcoming && (
               <button onClick={() => setConfirmCancel(true)} className="rounded-lg px-6 py-3 font-semibold text-red-700 underline hover:bg-red-50">
                 Cancel reservation
@@ -91,6 +102,7 @@ export function TripDetail({ id }: { id: string }) {
           </div>
         </aside>
       </div>
+      <ReviewModal stay={reviewing} onClose={() => setReviewing(null)} />
       <ConfirmDialog
         open={confirmCancel}
         title="Cancel reservation"

@@ -1,13 +1,14 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Award, CalendarCheck, DoorOpen, Heart, Share, Star } from "lucide-react";
+import { Award, CalendarCheck, DoorOpen, Share, Star } from "lucide-react";
 
 import { InlineCalendar } from "@/components/booking/InlineCalendar";
 import { MobileReserveBar } from "@/components/booking/MobileReserveBar";
 import { ReserveCard } from "@/components/booking/ReserveCard";
 import { useStay } from "@/components/booking/useStay";
 import { Avatar } from "@/components/ui/Avatar";
+import { HeartButton } from "@/components/wishlists/HeartButton";
 import { api, ApiError, type ListingDetail } from "@/lib/api";
 import { formatRating, isGuestFavourite, plural, roomTypeLabel, yearsSince } from "@/lib/format";
 
@@ -106,7 +107,7 @@ function LoadedListing({ listing: l }: { listing: ListingDetail }) {
         <h1 className="text-[26px] font-semibold leading-8">{l.title}</h1>
         <div className="hidden shrink-0 gap-2 text-sm font-semibold md:flex">
           <button className="flex items-center gap-2 rounded-lg px-3 py-2 underline hover:bg-zinc-100"><Share size={16} /> Share</button>
-          <button className="flex items-center gap-2 rounded-lg px-3 py-2 underline hover:bg-zinc-100"><Heart size={16} /> Save</button>
+          <HeartButton listingId={l.id} photoKey={l.photos[0]?.object_key} variant="text" />
         </div>
       </div>
 

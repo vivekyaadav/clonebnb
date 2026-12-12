@@ -1,5 +1,15 @@
-import { ComingSoon } from "@/components/layout/ComingSoon";
+import { Footer } from "@/components/layout/Footer";
+import { Header } from "@/components/layout/Header";
+import { WishlistsView } from "@/components/wishlists/WishlistsView";
 
-export default function Page() {
-  return <ComingSoon title="Wishlists" text="Save your favourite stays with the heart icon. Coming soon." />;
+export default function WishlistsPage() {
+  return (
+    <>
+      <Header />
+      <main className="flex-1">
+        <WishlistsView />
+      </main>
+      <Footer />
+    </>
+  );
 }

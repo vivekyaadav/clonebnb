@@ -5,16 +5,28 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 import { api } from "@/lib/api";
+import { isSearch, parseFilters } from "@/lib/search-api";
 
 import { ListingCard, ListingCardSkeleton } from "./ListingCard";
+import { SearchResults } from "./SearchResults";
 
 const PAGE_SIZE = 24;
 const GRID = "grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6";
 
-/** Explore grid with infinite scroll: a sentinel near the bottom fetches the next
- *  cursor page (keyset pagination on the API) when it scrolls into view. */
+/**
+ * Explore page body. With no search params (or just a category) it is the plain
+ * property feed; any search param (where/dates/guests/filters/map) switches to
+ * the search service.
+ */
 export function ListingGrid() {
-  const category = useSearchParams().get("category");
+  const sp = useSearchParams();
+  if (isSearch(parseFilters(new URLSearchParams(sp.toString())))) return <SearchResults />;
+  return <FeedGrid category={sp.get("category")} />;
+}
+
+/** Feed grid with infinite scroll: a sentinel near the bottom fetches the next
+ *  cursor page (keyset pagination on the API) when it scrolls into view. */
+function FeedGrid({ category }: { category: string | null }) {
   const query = useInfiniteQuery({
     queryKey: ["listings", { category }],
     queryFn: ({ pageParam }) => api.listings({ category, cursor: pageParam, limit: PAGE_SIZE }),
