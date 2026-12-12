@@ -22,9 +22,8 @@ def render() -> str:
     ]
     for i, p in enumerate(data["photos"], 1):
         title = (p["title"] or "").replace("|", "/")
-        lines.append(
-            f"| {i} | {title} | {p['creator'] or ''} | {p['url']} | {p['landing']} | {p['license'].upper()} |"
-        )
+        cells = [str(i), title, p["creator"] or "", p["url"], p["landing"], p["license"].upper()]
+        lines.append("| " + " | ".join(cells) + " |")
     return "\n".join(lines) + "\n"
 
 
