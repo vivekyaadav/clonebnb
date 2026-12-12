@@ -66,6 +66,7 @@ services:
     environment:
       NEXT_TELEMETRY_DISABLED: "1"
       WATCHPACK_POLLING: "true"
+      NEXT_ALLOWED_DEV_ORIGINS: gateway,localhost,127.0.0.1,${DEV_HOST:-localhost}
     volumes:
       # hot reload: source from the host, dependencies + build cache from the image/volumes
       - ../frontend:/app

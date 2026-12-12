@@ -23,6 +23,9 @@ make help          # all commands
 
 - App: http://localhost:8080  · API docs: `/api/property/docs`, `/api/booking/docs`, `/api/search/docs`, `/api/notifications/docs`
 - Mailpit (mock email): http://localhost:8025
+- Opening the dev site from another machine (e.g. `http://<vm-ip>:8080`)? Set `DEV_HOST=<vm-ip>`
+  in `.env` so the Next.js dev server serves its assets to that host.
+- Log in from the user menu: auth is mocked, so you just pick a seeded host or guest.
 
 ## Layout
 

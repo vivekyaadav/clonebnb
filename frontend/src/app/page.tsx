@@ -1,19 +1,32 @@
-import Image from "next/image";
+import { Suspense } from "react";
 
-/** P0 placeholder home page — replaced by the explore grid in P1. */
+import { CategoryBar } from "@/components/explore/CategoryBar";
+import { ListingCardSkeleton } from "@/components/explore/ListingCard";
+import { ListingGrid } from "@/components/explore/ListingGrid";
+import { Footer } from "@/components/layout/Footer";
+import { Header } from "@/components/layout/Header";
+
+/** Explore page. Category filter comes from ?category= (read client-side, hence Suspense). */
 export default function Home() {
   return (
-    <div className="flex flex-1 flex-col">
-      <header className="flex items-center gap-2 border-b border-zinc-200 px-6 py-5 md:px-20">
-        <Image src="/logo.svg" alt="" width={32} height={32} priority />
-        <span className="text-xl font-bold tracking-tight text-brand">clonebnb</span>
-      </header>
-      <main className="flex flex-1 items-center justify-center px-6">
-        <p className="text-zinc-500">Scaffold is running. Listings arrive in P1.</p>
+    <>
+      <Header>
+        <Suspense fallback={<div className="h-[78px]" />}>
+          <CategoryBar />
+        </Suspense>
+      </Header>
+      <main className="flex-1 px-6 pt-6 md:px-10 xl:px-20">
+        <Suspense
+          fallback={
+            <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
+              {Array.from({ length: 12 }, (_, i) => <ListingCardSkeleton key={i} />)}
+            </div>
+          }
+        >
+          <ListingGrid />
+        </Suspense>
       </main>
-      <footer className="border-t border-zinc-200 px-6 py-6 text-sm text-zinc-500 md:px-20">
-        clonebnb — demo project, not affiliated with Airbnb
-      </footer>
-    </div>
+      <Footer />
+    </>
   );
 }

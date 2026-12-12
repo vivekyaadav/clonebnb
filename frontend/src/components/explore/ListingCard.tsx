@@ -1,0 +1,57 @@
+import { Heart, Star } from "lucide-react";
+import Link from "next/link";
+
+import type { ListingCard as Listing } from "@/lib/api";
+import { formatMoney, formatRating, isGuestFavourite, plural } from "@/lib/format";
+
+import { PhotoCarousel } from "./PhotoCarousel";
+
+export function ListingCard({ listing, priority }: { listing: Listing; priority?: boolean }) {
+  const l = listing;
+  return (
+    <Link href={`/rooms/${l.id}`} className="group block">
+      <div className="relative">
+        <PhotoCarousel photos={l.photos} alt={l.title} priority={priority} />
+        {isGuestFavourite(l) && (
+          <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-[13px] font-semibold shadow-sm">
+            Guest favourite
+          </span>
+        )}
+        {/* Wishlists arrive in P4; the heart is visual until then. */}
+        <span className="absolute right-3 top-3" aria-hidden>
+          <Heart size={24} className="fill-black/50 stroke-white" strokeWidth={2} />
+        </span>
+      </div>
+      <div className="mt-3 text-[15px] leading-5">
+        <div className="flex justify-between gap-2">
+          <h3 className="truncate font-semibold">
+            {l.city}, {l.state}
+          </h3>
+          <span className="flex shrink-0 items-center gap-1">
+            <Star size={12} className="fill-current" />
+            {formatRating(l.rating_avg)}
+            {l.review_count > 0 && <span className="text-zinc-500">({l.review_count})</span>}
+          </span>
+        </div>
+        <p className="truncate text-zinc-500">{l.title}</p>
+        <p className="text-zinc-500">
+          {plural(l.bedrooms, "bedroom")} · {plural(l.beds, "bed")}
+        </p>
+        <p className="mt-1.5">
+          <span className="font-semibold">{formatMoney(l.price_per_night)}</span> night
+        </p>
+      </div>
+    </Link>
+  );
+}
+
+export function ListingCardSkeleton() {
+  return (
+    <div className="animate-pulse">
+      <div className="aspect-[20/19] rounded-xl bg-zinc-200" />
+      <div className="mt-3 h-4 w-3/4 rounded bg-zinc-200" />
+      <div className="mt-2 h-4 w-1/2 rounded bg-zinc-200" />
+      <div className="mt-2 h-4 w-1/3 rounded bg-zinc-200" />
+    </div>
+  );
+}

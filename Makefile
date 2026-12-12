@@ -24,7 +24,7 @@ OTHER_ES := $(if $(filter full,$(PROFILE)),es-single,es01 es02 es03)
 
 up: .env ## Start the stack (PROFILE=dev|full), wait until healthy, bootstrap Garage
 	@$(DC) --profile dev --profile full rm --stop --force $(OTHER_ES) >/dev/null 2>&1 || true
-	$(DC) --profile $(PROFILE) up -d --build --wait --wait-timeout 300
+	$(DC) --profile $(PROFILE) up -d --build --renew-anon-volumes --wait --wait-timeout 300
 	@infra/scripts/garage-init.sh
 	@echo "clonebnb is up: http://localhost:$$(grep ^GATEWAY_PORT .env | cut -d= -f2)  (mail UI: port $$(grep ^MAILPIT_UI_PORT .env | cut -d= -f2))"
 
