@@ -1,59 +1,145 @@
-"""search-ingestion worker: Kafka consumer -> Elasticsearch upserts.
+"""search-ingestion worker: Kafka (property-events, booking-events) -> Elasticsearch.
 
-P0 skeleton: connects to Kafka and logs envelopes it receives, proving the
-outbox -> Kafka -> consumer path. Indexing (idempotent upserts with ES external
-versioning, DLQ) is implemented in P3.
+Per message:
+  1. parse the envelope; garbage goes straight to `<topic>.dlq`
+  2. apply it to ES (scripted upsert with version guards, see indexer.py)
+       - ES down / overloaded -> back off and retry the SAME message (no commit)
+       - ES rejects the event  -> 3 quick retries, then `<topic>.dlq`
+  3. commit the Kafka offset
+
+At-least-once delivery + version-guarded scripts = idempotent, ordered indexing.
+The consumer group is tied to the index version: a new index (listings_v2) gets a
+new group and therefore replays the topics from the beginning.
 """
 
 import asyncio
 import json
 import logging
+from typing import Any
 
+import httpx
 from aiokafka import AIOKafkaConsumer
 
 from shared.config import BaseServiceSettings
+from shared.es import ALIAS, INDEX, ensure_index
+from shared.kafka import KafkaPublisher, Publisher
 from shared.logging import configure_logging
+
+from .indexer import Indexer, TransientError
 
 log = logging.getLogger("search_ingestion")
 
 TOPICS = ("property-events", "booking-events")
+QUICK_RETRIES = 3
 
 
 class Settings(BaseServiceSettings):
     service_name: str = "search-ingestion"
-    consumer_group: str = "search-ingestion"
+    elasticsearch_url: str = "http://elasticsearch:9200"
+    es_index: str = INDEX
+    es_alias: str = ALIAS
+    es_replicas: int = 0
+    consumer_group: str = f"search-ingestion-{INDEX}"
+
+
+class Ingestor:
+    def __init__(self, indexer: Indexer, dlq: Publisher, *, max_backoff: float = 30.0):
+        self.indexer = indexer
+        self.dlq = dlq
+        self.max_backoff = max_backoff
+
+    async def process(self, topic: str, raw: bytes) -> str:
+        """Handle one raw Kafka value. Returns the outcome; only returns once the
+        message may be committed (transient ES errors are retried forever)."""
+        try:
+            envelope = json.loads(raw)
+            if not isinstance(envelope, dict) or "event_id" not in envelope:
+                raise ValueError("not an event envelope")
+        except ValueError as exc:
+            await self._dead_letter(topic, raw, f"invalid envelope: {exc}", "unknown")
+            return "dlq"
+
+        backoff, failures = 1.0, 0
+        while True:
+            try:
+                return await self.indexer.apply(envelope)
+            except TransientError as exc:
+                log.warning("ES unavailable (%s); retrying in %.0fs", exc, backoff)
+                await asyncio.sleep(backoff)
+                backoff = min(backoff * 2, self.max_backoff)
+            except Exception as exc:
+                failures += 1
+                if failures < QUICK_RETRIES:
+                    await asyncio.sleep(0.2 * failures)
+                    continue
+                log.exception(
+                    "dead-lettering %s %s", envelope.get("event_type"), envelope["event_id"]
+                )
+                await self._dead_letter(topic, raw, repr(exc), str(envelope.get("aggregate_id")))
+                return "dlq"
+
+    async def _dead_letter(self, topic: str, raw: bytes, error: str, key: str) -> None:
+        value: dict[str, Any] = {
+            "source_topic": topic,
+            "error": error,
+            "raw": raw.decode("utf-8", errors="replace"),
+        }
+        await self.dlq.publish(f"{topic}.dlq", key, value)
+
+
+async def bootstrap_index(client: httpx.AsyncClient, settings: Settings) -> None:
+    """Create index + alias, waiting for ES to come up."""
+    backoff = 1.0
+    while True:
+        try:
+            await ensure_index(
+                client,
+                index=settings.es_index,
+                alias=settings.es_alias,
+                replicas=settings.es_replicas,
+            )
+            return
+        except httpx.HTTPError as exc:
+            log.warning("waiting for Elasticsearch (%s)", exc)
+            await asyncio.sleep(backoff)
+            backoff = min(backoff * 2, 30)
 
 
 async def run(settings: Settings) -> None:
-    backoff = 1.0
-    while True:
-        consumer = AIOKafkaConsumer(
-            *TOPICS,
-            bootstrap_servers=settings.kafka_bootstrap,
-            group_id=settings.consumer_group,
-            enable_auto_commit=False,  # commit only after the event is handled
-            auto_offset_reset="earliest",
-            value_deserializer=lambda v: json.loads(v),
-        )
-        try:
-            await consumer.start()
-            log.info("consuming %s", ", ".join(TOPICS))
-            backoff = 1.0
-            async for msg in consumer:
-                env = msg.value
-                log.info(
-                    "received %s %s v%s",
-                    env.get("event_type"),
-                    env.get("aggregate_id"),
-                    env.get("version"),
-                )
-                await consumer.commit()
-        except Exception as exc:
-            log.warning("consumer error (%s); reconnecting in %.0fs", exc, backoff)
-            await asyncio.sleep(backoff)
-            backoff = min(backoff * 2, 30)
-        finally:
-            await consumer.stop()
+    async with httpx.AsyncClient(base_url=settings.elasticsearch_url, timeout=10) as es:
+        await bootstrap_index(es, settings)
+        dlq = KafkaPublisher(settings.kafka_bootstrap)
+        ingestor = Ingestor(Indexer(es, index=settings.es_alias), dlq)
+        backoff = 1.0
+        while True:
+            consumer = AIOKafkaConsumer(
+                *TOPICS,
+                bootstrap_servers=settings.kafka_bootstrap,
+                group_id=settings.consumer_group,
+                enable_auto_commit=False,  # commit only after the ES write
+                auto_offset_reset="earliest",
+            )
+            started = False
+            try:
+                await consumer.start()
+                await dlq.start()
+                started = True
+                log.info("consuming %s as %s", ", ".join(TOPICS), settings.consumer_group)
+                backoff = 1.0
+                async for msg in consumer:
+                    outcome = await ingestor.process(msg.topic, msg.value)
+                    log.info("%s offset %s: %s", msg.topic, msg.offset, outcome)
+                    await consumer.commit()
+            except asyncio.CancelledError:
+                raise
+            except Exception as exc:
+                log.warning("consumer error (%s); reconnecting in %.0fs", exc, backoff)
+                await asyncio.sleep(backoff)
+                backoff = min(backoff * 2, 30)
+            finally:
+                await consumer.stop()
+                if started:
+                    await dlq.stop()
 
 
 def main() -> None:

@@ -66,3 +66,73 @@ taxes = 12% of (subtotal + cleaning_fee); all rounded to whole rupees (multiples
 
 Validation (400): check_in must be after today (IST), check_out > check_in, nights ≥ min_nights,
 nights ≤ 90, 1 ≤ guests ≤ max_guests, listing published and not deleted, guest ≠ host.
+
+## Search service — `/api/search` (P3, read side over Elasticsearch)
+
+`GET /listings` — all params optional:
+
+| Param | Meaning |
+|---|---|
+| `q` | free text (destination or words): matches city/state/country strongly, then title/description |
+| `check_in`, `check_out` | both or neither; listings whose `unavailable` ranges intersect `[check_in, check_out)` are excluded; nights must be ≥ listing `min_nights` |
+| `guests` | `max_guests >= guests` |
+| `min_price`, `max_price` | paise per night |
+| `property_type`, `room_type`, `amenities` | repeatable (`?amenities=wifi&amenities=pool`); amenities must ALL match |
+| `category` | category slug |
+| `bedrooms`, `beds`, `bathrooms` | minimums |
+| `superhost` | `true` → only superhosts |
+| `bbox` | `west,south,east,north` (map viewport, `geo_bounding_box`) |
+| `sort` | `relevance` (default) · `price_asc` · `price_desc` · `rating` |
+| `cursor`, `limit` | `search_after` cursor (opaque), limit default 24, max 50 |
+
+Response:
+```json
+{ "items": [SearchListing], "next_cursor": "opaque|null", "total": 57 }
+```
+`SearchListing` = the property `ListingCard` shape (`id, title, city, state, country, property_type,
+room_type, max_guests, bedrooms, beds, price_per_night, currency, rating_avg, review_count, lat, lng,
+is_superhost, photos[{id, object_key, width, height}]`) plus `nights` and `stay_total`
+(price_per_night × nights, paise) when dates were given, else null.
+
+`GET /price-histogram` — same filters minus price → `{"min", "max", "buckets": [{"from", "to", "count"}]}`
+(30 equal buckets, paise) for the filters modal. `GET /healthz/elasticsearch` → cluster status.
+
+Index `listings_v1` behind alias `listings`; consistency is eventual (outbox → Kafka → search-ingestion).
+
+## Property service additions (P4)
+
+Reviews (one per completed stay; eligibility comes from `booking.completed` events):
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| GET | `/reviews/pending` (auth) | – | `[{booking_id, listing_id, listing_title, photo_key, city, checkout_date}]` stays the user can still review |
+| POST | `/reviews` (auth) | `{booking_id, rating, cleanliness, accuracy, check_in, communication, location, value (all 1-5), body (10-2000 chars)}` | 201 `Review`; 403 not your stay / not completed; 409 already reviewed. Updates listing rating_avg/review_count, recomputes host superhost status, emits `listing.updated` (+ `review.created`) |
+
+Wishlists (auth, own only):
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| GET | `/wishlists` | – | `[{id, name, count, cover_photo_key, listing_ids}]` |
+| POST | `/wishlists` | `{name, listing_id?}` | 201 wishlist (optionally with its first item) |
+| GET | `/wishlists/{id}` | – | `{id, name, listings: ListingCard[]}` |
+| PATCH | `/wishlists/{id}` | `{name}` | wishlist |
+| DELETE | `/wishlists/{id}` | – | 204 |
+| PUT / DELETE | `/wishlists/{id}/items/{listing_id}` | – | 204 (idempotent) |
+
+Events also emitted by property: `user.upserted {user_id, name, email, is_host, is_superhost}` (for
+the notification service's recipient directory) and `review.created {review_id, listing_id,
+listing_title, host_id, author_id, author_name, rating}`.
+
+## Notification service — `/api/notifications` (P4)
+
+`Notification`: `{id, type, title, body, link, read_at, created_at}`.
+
+| Method | Path | Response |
+|---|---|---|
+| GET | `/?cursor&limit` (auth) | `{items: Notification[], unread_count, next_cursor}` newest first |
+| POST | `/{id}/read`, `/read-all` (auth) | 204 |
+| GET | `/stream` (auth, `text/event-stream`) | SSE: `event: notification` + JSON data for each new notification of the user; `: ping` every 15 s |
+
+Created from events: `booking.confirmed` → guest "Reservation confirmed" + host "New reservation"
+(+ mock emails via Mailpit); `booking.cancelled` → guest + host; `booking.completed` → guest "How was
+your stay? Leave a review"; `review.created` → host "New review".

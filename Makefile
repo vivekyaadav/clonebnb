@@ -4,6 +4,8 @@ PROFILE ?= dev
 FRONTEND ?= prod
 COMPOSE_FILES := -f infra/docker-compose.yml $(if $(filter dev,$(FRONTEND)),-f infra/docker-compose.frontend-dev.yml)
 DC := docker compose $(COMPOSE_FILES) --env-file .env
+# listings_v1 replicas follow the profile: 3-node cluster -> 2 replicas
+export ES_REPLICAS := $(if $(filter full,$(PROFILE)),2,0)
 EXTRA_PROFILES ?=
 
 .PHONY: help env hooks build up deploy down restart ps logs seed test test-backend test-frontend garage-init clean

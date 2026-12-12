@@ -121,6 +121,8 @@ services:
     environment:
       <<: *backend-env
       ELASTICSEARCH_URL: http://elasticsearch:9200
+      # Replicas for listings_v1: 0 on the single dev node, 2 on the 3-node full profile.
+      ES_REPLICAS: ${ES_REPLICAS:-0}
     healthcheck:
       disable: true  # worker, no HTTP port
 
