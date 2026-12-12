@@ -66,7 +66,7 @@ services:
     environment:
       NEXT_TELEMETRY_DISABLED: "1"
       WATCHPACK_POLLING: "true"
-      NEXT_ALLOWED_DEV_ORIGINS: gateway,localhost,127.0.0.1,${DEV_HOST:-localhost}
+      NEXT_ALLOWED_DEV_ORIGINS: gateway,localhost,127.0.0.1,airbnb-dev,${DEV_HOST:-localhost}
     volumes:
       # hot reload: source from the host, dependencies + build cache from the image/volumes
       - ../frontend:/app
@@ -295,6 +295,8 @@ services:
     environment:
       KAFKA_BOOTSTRAP: kafka:9092
       RUFF_NO_CACHE: "true"  # source dir is read-only for the non-root test user
+    volumes:
+      - ../docs:/docs:ro  # seed/test_credits.py checks docs/CREDITS.md
     command: ["sh", "-c", "ruff check . && ruff format --check . && pytest -p no:cacheprovider"]
     depends_on:
       kafka-init:

@@ -31,4 +31,5 @@ a missing object or a traversal attempt → 404.
 `backend/seed/photos.json`: 213 CC0 photos from StockSnap.io found via the Openverse API
 (`seed/tools/build_photo_manifest.py`), then curated by hand (no people, no
 brands). CC0 requires no attribution; creator + source page are still recorded per photo.
-Photos are downloaded at seed time (cached in the property volume) and are not committed.
+Every photo's source URL, page and creator is listed in `docs/CREDITS.md` (checked by
+`seed/test_credits.py`). Photos are downloaded at seed time (cached in the property volume) and are not committed.
