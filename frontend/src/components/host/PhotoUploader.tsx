@@ -58,32 +58,32 @@ export function PhotoUploader({ photos, onChange }: { photos: PhotoIn[]; onChang
     <div>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         {photos.map((p, i) => (
-          <div key={p.object_key} className={`group relative overflow-hidden rounded-xl bg-zinc-100 ${i === 0 ? "col-span-2 aspect-[3/2] sm:col-span-3 sm:aspect-[16/7]" : "aspect-[4/3]"}`}>
+          <div key={p.object_key} className={`group relative overflow-hidden rounded-xl bg-zinc-100 dark:bg-zinc-800 ${i === 0 ? "col-span-2 aspect-[3/2] sm:col-span-3 sm:aspect-[16/7]" : "aspect-[4/3]"}`}>
             <Image src={p.object_key} alt={`Photo ${i + 1}`} fill sizes={i === 0 ? "800px" : "300px"} className="object-cover" />
-            {i === 0 && <span className="absolute left-3 top-3 rounded-md bg-white px-2 py-1 text-xs font-semibold shadow">Cover photo</span>}
+            {i === 0 && <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-xs font-semibold text-zinc-900 shadow">Cover photo</span>}
             <div className="absolute right-2 top-2 flex gap-2">
               {i > 0 && (
-                <button type="button" onClick={() => makeCover(i)} title="Make cover photo" className="rounded-full bg-white/90 p-1.5 shadow hover:bg-white">
+                <button type="button" onClick={() => makeCover(i)} title="Make cover photo" className="rounded-full bg-white/90 p-1.5 text-zinc-900 shadow hover:bg-white">
                   <Star size={14} />
                 </button>
               )}
-              <button type="button" onClick={() => remove(i)} title="Remove photo" className="rounded-full bg-white/90 p-1.5 shadow hover:bg-white">
+              <button type="button" onClick={() => remove(i)} title="Remove photo" className="rounded-full bg-white/90 p-1.5 text-zinc-900 shadow hover:bg-white">
                 <X size={14} />
               </button>
             </div>
           </div>
         ))}
         {pending.map((p) => (
-          <div key={p.id} className="flex aspect-[4/3] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-zinc-300 p-3 text-center text-xs">
+          <div key={p.id} className="flex aspect-[4/3] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-zinc-300 p-3 text-center text-xs dark:border-zinc-600">
             <span className="w-full truncate">{p.name}</span>
             {p.error ? (
               <>
-                <span className="text-red-600">{p.error}</span>
+                <span className="text-red-600 dark:text-red-400">{p.error}</span>
                 <button type="button" className="underline" onClick={() => setPending((all) => all.filter((x) => x.id !== p.id))}>Dismiss</button>
               </>
             ) : (
-              <span className="h-1.5 w-full overflow-hidden rounded bg-zinc-200">
-                <span className="block h-full bg-zinc-900 transition-[width]" style={{ width: `${Math.round(p.progress * 100)}%` }} />
+              <span className="h-1.5 w-full overflow-hidden rounded bg-zinc-200 dark:bg-zinc-700">
+                <span className="block h-full bg-zinc-900 transition-[width] dark:bg-zinc-100" style={{ width: `${Math.round(p.progress * 100)}%` }} />
               </span>
             )}
           </div>
@@ -91,7 +91,7 @@ export function PhotoUploader({ photos, onChange }: { photos: PhotoIn[]; onChang
         <button
           type="button"
           onClick={() => input.current?.click()}
-          className="flex aspect-[4/3] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-zinc-400 text-sm font-semibold hover:border-zinc-900 hover:bg-zinc-50"
+          className="flex aspect-[4/3] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-zinc-400 text-sm font-semibold hover:border-zinc-900 hover:bg-zinc-50 dark:border-zinc-600 dark:hover:border-zinc-200 dark:hover:bg-zinc-800"
         >
           <ImagePlus size={28} /> Add photos
         </button>
@@ -107,7 +107,7 @@ export function PhotoUploader({ photos, onChange }: { photos: PhotoIn[]; onChang
           e.target.value = "";
         }}
       />
-      {pending.some((p) => !p.error) && <p className="mt-3 text-sm text-zinc-500">Uploading…</p>}
+      {pending.some((p) => !p.error) && <p className="mt-3 text-sm text-zinc-500 dark:text-zinc-400">Uploading…</p>}
     </div>
   );
 }

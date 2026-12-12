@@ -27,35 +27,35 @@ export function WherePanel({ query, onPick }: { query: string; onPick: (q: strin
   const cities = CITY_PRESETS.filter(([c, s]) => !needle || c.toLowerCase().includes(needle) || s.toLowerCase().includes(needle)).slice(0, needle ? 8 : 6);
   return (
     <div>
-      <p className="px-2 pb-2 text-xs font-semibold text-zinc-500">{needle ? "Destinations" : "Suggested destinations"}</p>
+      <p className="px-2 pb-2 text-xs font-semibold text-zinc-500 dark:text-zinc-400">{needle ? "Destinations" : "Suggested destinations"}</p>
       <ul>
         {!needle && (
           <li>
-            <button type="button" onClick={() => onPick("")} className="flex w-full items-center gap-4 rounded-xl p-2 text-left hover:bg-zinc-100">
-              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-zinc-100">
+            <button type="button" onClick={() => onPick("")} className="flex w-full items-center gap-4 rounded-xl p-2 text-left hover:bg-zinc-100 dark:hover:bg-zinc-800">
+              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-zinc-100 dark:bg-zinc-800">
                 <Search size={20} />
               </span>
               <span>
                 <span className="block font-medium">I&apos;m flexible</span>
-                <span className="block text-sm text-zinc-500">Search stays anywhere in India</span>
+                <span className="block text-sm text-zinc-500 dark:text-zinc-400">Search stays anywhere in India</span>
               </span>
             </button>
           </li>
         )}
         {cities.map(([city, state]) => (
           <li key={city}>
-            <button type="button" onClick={() => onPick(city)} className="flex w-full items-center gap-4 rounded-xl p-2 text-left hover:bg-zinc-100">
-              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-zinc-100">
+            <button type="button" onClick={() => onPick(city)} className="flex w-full items-center gap-4 rounded-xl p-2 text-left hover:bg-zinc-100 dark:hover:bg-zinc-800">
+              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-zinc-100 dark:bg-zinc-800">
                 <MapPin size={20} />
               </span>
               <span>
                 <span className="block font-medium">{city}</span>
-                <span className="block text-sm text-zinc-500">{state}, India</span>
+                <span className="block text-sm text-zinc-500 dark:text-zinc-400">{state}, India</span>
               </span>
             </button>
           </li>
         ))}
-        {needle && cities.length === 0 && <li className="p-2 text-sm text-zinc-500">Search for &ldquo;{query.trim()}&rdquo;</li>}
+        {needle && cities.length === 0 && <li className="p-2 text-sm text-zinc-500 dark:text-zinc-400">Search for &ldquo;{query.trim()}&rdquo;</li>}
       </ul>
     </div>
   );
@@ -90,7 +90,7 @@ export function WhoPanel({ draft, onChange }: { draft: SearchDraft; onChange: (p
   const withAdult = (patch: Partial<SearchDraft>) => onChange(draft.adults === 0 ? { ...patch, adults: 1 } : patch);
   const minAdults = draft.children || draft.infants || draft.pets ? 1 : 0;
   return (
-    <div className="divide-y divide-zinc-200">
+    <div className="divide-y divide-zinc-200 dark:divide-zinc-800">
       <Counter label="Adults" hint="Ages 13 or above" value={draft.adults} min={minAdults} max={16} onChange={(v) => onChange({ adults: v })} />
       <Counter label="Children" hint="Ages 2–12" value={draft.children} max={15} onChange={(v) => withAdult({ children: v })} />
       <Counter label="Infants" hint="Under 2" value={draft.infants} max={5} onChange={(v) => withAdult({ infants: v })} />

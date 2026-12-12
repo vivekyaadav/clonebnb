@@ -54,7 +54,7 @@ export function ExpandedSearch({
 
   const seg = (s: Segment) =>
     `relative flex h-full flex-col justify-center rounded-full px-8 text-left text-sm transition-colors ${
-      segment === s ? "bg-white shadow-[0_6px_20px_rgba(0,0,0,0.2)]" : segment ? "hover:bg-zinc-200" : "hover:bg-zinc-100"
+      segment === s ? "bg-white shadow-[0_6px_20px_rgba(0,0,0,0.2)] dark:bg-zinc-900" : segment ? "hover:bg-zinc-200 dark:hover:bg-zinc-700" : "hover:bg-zinc-100 dark:hover:bg-zinc-800"
     }`;
   const clear = (p: Partial<SearchDraft>) => (
     <span
@@ -66,7 +66,7 @@ export function ExpandedSearch({
         patch(p);
       }}
       onKeyDown={(e) => e.key === "Enter" && patch(p)}
-      className="absolute right-3 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-zinc-200 hover:bg-zinc-300"
+      className="absolute right-3 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-zinc-200 hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600"
     >
       <X size={12} strokeWidth={3} />
     </span>
@@ -75,11 +75,11 @@ export function ExpandedSearch({
 
   return createPortal(
     <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label="Search">
-      <div className="absolute inset-0 bg-black/25" onClick={onClose} />
-      <div className="relative border-b border-zinc-200 bg-white pb-6 pt-5">
+      <div className="absolute inset-0 bg-black/25 dark:bg-black/60" onClick={onClose} />
+      <div className="relative border-b border-zinc-200 bg-white pb-6 pt-5 dark:border-zinc-800 dark:bg-zinc-900">
         <p className="text-center text-base font-semibold">Stays</p>
         <div className="relative mx-auto mt-5 max-w-[850px] px-6">
-          <div className={`grid h-16 grid-cols-[1.4fr_1fr_1fr_1.4fr] rounded-full border border-zinc-200 ${segment ? "bg-zinc-100" : "bg-white"}`}>
+          <div className={`grid h-16 grid-cols-[1.4fr_1fr_1fr_1.4fr] rounded-full border border-zinc-200 ${segment ? "bg-zinc-100 dark:bg-zinc-800" : "bg-white dark:bg-zinc-900"} dark:border-zinc-800`}>
             <label className={seg("where")} onClick={() => setSegment("where")}>
               <span className="text-xs font-semibold">Where</span>
               <input
@@ -88,24 +88,24 @@ export function ExpandedSearch({
                 onChange={(e) => patch({ q: e.target.value })}
                 onKeyDown={(e) => e.key === "Enter" && onSearch(draft)}
                 placeholder="Search destinations"
-                className="w-full truncate bg-transparent outline-none placeholder:text-zinc-500"
+                className="w-full truncate bg-transparent outline-none placeholder:text-zinc-500 dark:placeholder:text-zinc-400"
               />
               {segment === "where" && draft.q && clear({ q: "" })}
             </label>
             <button type="button" className={seg("checkin")} onClick={() => setSegment("checkin")}>
               <span className="text-xs font-semibold">Check in</span>
-              <span className={draft.check_in ? "" : "text-zinc-500"}>{draft.check_in ? shortDate(draft.check_in) : "Add dates"}</span>
+              <span className={draft.check_in ? "" : "text-zinc-500 dark:text-zinc-400"}>{draft.check_in ? shortDate(draft.check_in) : "Add dates"}</span>
               {segment === "checkin" && draft.check_in && clear({ check_in: null, check_out: null })}
             </button>
             <button type="button" className={seg("checkout")} onClick={() => setSegment("checkout")}>
               <span className="text-xs font-semibold">Check out</span>
-              <span className={draft.check_out ? "" : "text-zinc-500"}>{draft.check_out ? shortDate(draft.check_out) : "Add dates"}</span>
+              <span className={draft.check_out ? "" : "text-zinc-500 dark:text-zinc-400"}>{draft.check_out ? shortDate(draft.check_out) : "Add dates"}</span>
               {segment === "checkout" && draft.check_out && clear({ check_out: null })}
             </button>
             <div className={`${seg("who")} !flex-row items-center justify-between !pr-2`} onClick={() => setSegment("who")}>
               <span className="min-w-0">
                 <span className="block text-xs font-semibold">Who</span>
-                <span className={`block truncate ${who ? "" : "text-zinc-500"}`}>{who ?? "Add guests"}</span>
+                <span className={`block truncate ${who ? "" : "text-zinc-500 dark:text-zinc-400"}`}>{who ?? "Add guests"}</span>
               </span>
               <button
                 type="button"
@@ -123,7 +123,7 @@ export function ExpandedSearch({
 
           {segment && (
             <div
-              className={`absolute top-[76px] z-10 rounded-[32px] bg-white p-6 shadow-[0_8px_28px_rgba(0,0,0,0.28)] ${
+              className={`absolute top-[76px] z-10 rounded-[32px] bg-white p-6 shadow-[0_8px_28px_rgba(0,0,0,0.28)] dark:bg-zinc-900 dark:shadow-black/60 dark:ring-1 dark:ring-zinc-800 ${
                 segment === "where" ? "left-6 w-[420px]" : segment === "who" ? "right-6 w-[400px]" : "inset-x-6"
               }`}
             >

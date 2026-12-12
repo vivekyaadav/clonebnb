@@ -8,7 +8,7 @@ DC := docker compose $(COMPOSE_FILES) --env-file .env
 export ES_REPLICAS := $(if $(filter full,$(PROFILE)),2,0)
 EXTRA_PROFILES ?=
 
-.PHONY: help env hooks build up deploy down restart ps logs seed test test-backend test-frontend garage-init clean
+.PHONY: help env hooks build up deploy reset-data down restart ps logs seed test test-backend test-frontend garage-init clean
 
 help: ## List commands
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  %-15s %s\n",$$1,$$2}'
@@ -54,6 +54,16 @@ garage-init: ## (Re)run the idempotent Garage bucket/key bootstrap
 seed: ## Seed demo data; each service seeds only its own database
 	$(DC) exec -T property python -m seed property
 	$(DC) exec -T booking python -m seed booking
+	$(DC) exec -T booking python -m seed booking-extras
+
+reset-data: ## Wipe databases, Kafka and Elasticsearch (keeps photos), then start + seed (asks first)
+	@read -p "Delete clonebnb databases, Kafka and ES data (photos are kept)? [y/N] " a && [ "$$a" = y ]
+	$(DC) --profile dev --profile full --profile tunnel stop
+	$(DC) --profile dev --profile full --profile tunnel rm -f
+	for v in property-data booking-data notification-data kafka-data es-single-data es01-data es02-data es03-data; do \
+		docker volume rm -f clonebnb_$$v; done
+	$(MAKE) up EXTRA_PROFILES="$(EXTRA_PROFILES)"
+	$(MAKE) seed
 
 test: test-backend test-frontend ## Run all tests
 

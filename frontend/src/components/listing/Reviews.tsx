@@ -25,12 +25,12 @@ function ReviewItem({ review }: { review: Review }) {
         <Avatar id={review.author.id} name={review.author.name} size={44} />
         <div>
           <p className="font-semibold">{review.author.name.split(" ")[0]}</p>
-          <p className="text-sm text-zinc-500">{monthYear(review.created_at)}</p>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">{monthYear(review.created_at)}</p>
         </div>
       </div>
       <p className="mt-3 flex items-center gap-0.5" aria-label={`${review.rating} stars`}>
         {Array.from({ length: 5 }, (_, i) => (
-          <Star key={i} size={10} className={i < review.rating ? "fill-current" : "fill-zinc-300 stroke-zinc-300"} />
+          <Star key={i} size={10} className={i < review.rating ? "fill-current" : "fill-zinc-300 stroke-zinc-300 dark:fill-zinc-600 dark:stroke-zinc-600"} />
         ))}
       </p>
       <p className="mt-2 leading-6">{review.body}</p>
@@ -51,11 +51,11 @@ export function Reviews({ listing }: { listing: ListingDetail }) {
 
   if (listing.review_count === 0 || !listing.ratings) {
     return (
-      <section id="reviews" className="border-t border-zinc-200 py-12">
+      <section id="reviews" className="border-t border-zinc-200 py-12 dark:border-zinc-800">
         <h2 className="flex items-center gap-2 text-[22px] font-semibold">
           <Star size={18} className="fill-current" /> No reviews (yet)
         </h2>
-        <p className="mt-2 text-zinc-500">This place is new. Be one of the first to stay here.</p>
+        <p className="mt-2 text-zinc-500 dark:text-zinc-400">This place is new. Be one of the first to stay here.</p>
       </section>
     );
   }
@@ -63,19 +63,19 @@ export function Reviews({ listing }: { listing: ListingDetail }) {
   const total = listing.review_count;
 
   return (
-    <section id="reviews" className="border-t border-zinc-200 py-12">
+    <section id="reviews" className="border-t border-zinc-200 py-12 dark:border-zinc-800">
       <h2 className="flex items-center gap-2 text-[22px] font-semibold">
         <Star size={18} className="fill-current" /> {formatRating(listing.rating_avg)} · {plural(total, "review")}
       </h2>
 
-      <div className="mt-8 grid grid-cols-2 gap-6 border-b border-zinc-200 pb-10 sm:grid-cols-4 lg:grid-cols-7 lg:gap-0 lg:divide-x lg:divide-zinc-200">
+      <div className="mt-8 grid grid-cols-2 gap-6 border-b border-zinc-200 pb-10 sm:grid-cols-4 lg:grid-cols-7 lg:gap-0 lg:divide-x lg:divide-zinc-200 dark:border-zinc-800">
         <div className="col-span-2 sm:col-span-4 lg:col-span-1 lg:pr-6">
           <p className="mb-2 text-sm font-semibold">Overall rating</p>
           {[5, 4, 3, 2, 1].map((star) => (
             <div key={star} className="flex items-center gap-2 text-xs">
               <span className="w-2">{star}</span>
-              <span className="h-1 flex-1 rounded-full bg-zinc-200">
-                <span className="block h-1 rounded-full bg-zinc-900" style={{ width: `${((r.distribution[star] ?? 0) / total) * 100}%` }} />
+              <span className="h-1 flex-1 rounded-full bg-zinc-200 dark:bg-zinc-800">
+                <span className="block h-1 rounded-full bg-zinc-900 dark:bg-zinc-100" style={{ width: `${((r.distribution[star] ?? 0) / total) * 100}%` }} />
               </span>
             </div>
           ))}
@@ -95,7 +95,7 @@ export function Reviews({ listing }: { listing: ListingDetail }) {
         {first.data?.items.map((rev) => <ReviewItem key={rev.id} review={rev} />)}
       </div>
       {total > 6 && (
-        <button onClick={() => setOpen(true)} className="mt-10 rounded-lg border border-zinc-900 px-6 py-3 font-semibold hover:bg-zinc-50">
+        <button onClick={() => setOpen(true)} className="mt-10 rounded-lg border border-zinc-900 px-6 py-3 font-semibold hover:bg-zinc-50 dark:border-zinc-100 dark:hover:bg-zinc-800">
           Show all {total} reviews
         </button>
       )}
@@ -107,7 +107,7 @@ export function Reviews({ listing }: { listing: ListingDetail }) {
             <button
               onClick={() => all.fetchNextPage()}
               disabled={all.isFetchingNextPage}
-              className="rounded-lg border border-zinc-900 px-6 py-3 font-semibold hover:bg-zinc-50 disabled:opacity-50"
+              className="rounded-lg border border-zinc-900 px-6 py-3 font-semibold hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-100 dark:hover:bg-zinc-800"
             >
               {all.isFetchingNextPage ? "Loading…" : "Show more reviews"}
             </button>

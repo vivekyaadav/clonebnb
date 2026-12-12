@@ -59,11 +59,11 @@ function ToastCard({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
   const content = (
     <>
       <p className="font-semibold">{toast.title}</p>
-      {toast.body && <p className="mt-0.5 text-sm text-zinc-600">{toast.body}</p>}
+      {toast.body && <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">{toast.body}</p>}
     </>
   );
   return (
-    <div role="status" className="pointer-events-auto relative rounded-xl bg-white p-4 pr-10 shadow-[0_6px_24px_rgba(0,0,0,0.18)] ring-1 ring-black/5">
+    <div role="status" className="pointer-events-auto relative rounded-xl bg-white p-4 pr-10 shadow-[0_6px_24px_rgba(0,0,0,0.18)] ring-1 ring-black/5 dark:bg-zinc-900 dark:ring-zinc-800 dark:shadow-black/50">
       {toast.href ? (
         <Link href={toast.href} onClick={onDismiss} className="block">
           {content}
@@ -71,7 +71,7 @@ function ToastCard({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
       ) : (
         content
       )}
-      <button onClick={onDismiss} aria-label="Dismiss" className="absolute right-2 top-2 rounded-full p-1.5 hover:bg-zinc-100">
+      <button onClick={onDismiss} aria-label="Dismiss" className="absolute right-2 top-2 rounded-full p-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-800">
         <X size={14} />
       </button>
     </div>

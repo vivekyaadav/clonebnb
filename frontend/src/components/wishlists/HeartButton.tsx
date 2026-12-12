@@ -58,7 +58,7 @@ export function HeartButton({
         <button
           onClick={onClick}
           aria-pressed={saved}
-          className="flex items-center gap-2 rounded-lg px-3 py-2 underline hover:bg-zinc-100"
+          className="flex items-center gap-2 rounded-lg px-3 py-2 underline hover:bg-zinc-100 dark:hover:bg-zinc-800"
         >
           <Heart size={16} className={saved ? "fill-brand stroke-brand" : ""} />
           {saved ? "Saved" : "Save"}

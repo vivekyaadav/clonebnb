@@ -2,14 +2,21 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 
+import { useTheme } from "next-themes";
 import { useEffect, useRef } from "react";
 
 // Free OpenStreetMap vector tiles, no API key (https://openfreemap.org).
-const STYLE = "https://tiles.openfreemap.org/styles/liberty";
+const STYLES = {
+  light: "https://tiles.openfreemap.org/styles/liberty",
+  dark: "https://tiles.openfreemap.org/styles/dark",
+};
 
 /** "Where you'll be": approximate location, like Airbnb shows before booking. */
 export function LocationMap({ lat, lng, label }: { lat: number; lng: number; label: string }) {
   const container = useRef<HTMLDivElement>(null);
+  // resolvedTheme is undefined until mounted; the map only renders client-side anyway.
+  const { resolvedTheme } = useTheme();
+  const style = resolvedTheme === "dark" ? STYLES.dark : STYLES.light;
 
   useEffect(() => {
     let map: import("maplibre-gl").Map | undefined;
@@ -18,7 +25,7 @@ export function LocationMap({ lat, lng, label }: { lat: number; lng: number; lab
     import("maplibre-gl").then(({ Map, Marker, NavigationControl, setWorkerUrl }) => {
       if (cancelled || !container.current) return;
       setWorkerUrl("/vendor/maplibre-gl-worker.mjs"); // see app/vendor/.../route.ts
-      map = new Map({ container: container.current, style: STYLE, center: [lng, lat], zoom: 12.5, scrollZoom: false, attributionControl: { compact: true } });
+      map = new Map({ container: container.current, style, center: [lng, lat], zoom: 12.5, scrollZoom: false, attributionControl: { compact: true } });
       map.addControl(new NavigationControl({ showCompass: false }), "top-right");
       const el = document.createElement("div");
       el.className = "flex h-16 w-16 items-center justify-center rounded-full bg-brand/20";
@@ -30,14 +37,14 @@ export function LocationMap({ lat, lng, label }: { lat: number; lng: number; lab
       cancelled = true;
       map?.remove();
     };
-  }, [lat, lng]);
+  }, [lat, lng, style]);
 
   return (
-    <section className="border-t border-zinc-200 py-12">
+    <section className="border-t border-zinc-200 py-12 dark:border-zinc-800">
       <h2 className="mb-6 text-[22px] font-semibold">Where you&apos;ll be</h2>
-      <div ref={container} className="h-[480px] overflow-hidden rounded-xl bg-zinc-100" />
+      <div ref={container} className="h-[480px] overflow-hidden rounded-xl bg-zinc-100 dark:bg-zinc-800" />
       <p className="mt-6 font-semibold">{label}</p>
-      <p className="mt-1 text-sm text-zinc-500">Exact location is shared after booking.</p>
+      <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Exact location is shared after booking.</p>
     </section>
   );
 }

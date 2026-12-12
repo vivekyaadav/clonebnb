@@ -73,12 +73,12 @@ function ReviewForm({ stay, onDone }: { stay: PendingReview; onDone: () => void 
   return (
     <form onSubmit={onSubmit} className="p-6 md:p-8">
       <div className="flex items-center gap-4">
-        <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-lg bg-zinc-100">
+        <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-lg bg-zinc-100 dark:bg-zinc-800">
           {stay.photo_key && <Image src={stay.photo_key} alt={stay.listing_title} fill sizes="80px" className="object-cover" />}
         </div>
         <div className="min-w-0">
           <p className="truncate font-semibold">{stay.listing_title}</p>
-          <p className="text-sm text-zinc-500">{stay.city} · checked out {shortDate(stay.checkout_date, true)}</p>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">{stay.city} · checked out {shortDate(stay.checkout_date, true)}</p>
         </div>
       </div>
 
@@ -97,27 +97,27 @@ function ReviewForm({ stay, onDone }: { stay: PendingReview; onDone: () => void 
           </div>
         ))}
       </section>
-      {tried && missing && <p className="mt-3 text-sm text-red-600">Please rate every category.</p>}
+      {tried && missing && <p className="mt-3 text-sm text-red-600 dark:text-red-400">Please rate every category.</p>}
 
       <section className="mt-8">
         <label htmlFor="review-body" className="text-lg font-semibold">Write a public review</label>
-        <p className="mt-1 text-sm text-zinc-500">Tell future guests what you loved and anything else they should know.</p>
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Tell future guests what you loved and anything else they should know.</p>
         <textarea
           id="review-body"
           value={body}
           onChange={(e) => setBody(e.target.value)}
           rows={6}
           maxLength={MAX_BODY}
-          className="mt-3 w-full rounded-lg border border-zinc-400 p-3 outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
+          className="mt-3 w-full rounded-lg border border-zinc-400 p-3 outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 dark:border-zinc-600 dark:bg-transparent dark:focus:border-zinc-100 dark:focus:ring-zinc-100"
         />
-        <div className="mt-1 flex justify-between text-xs text-zinc-500">
-          <span className="text-red-600">{tried && bodyError}</span>
+        <div className="mt-1 flex justify-between text-xs text-zinc-500 dark:text-zinc-400">
+          <span className="text-red-600 dark:text-red-400">{tried && bodyError}</span>
           <span>{trimmed.length}/{MAX_BODY}</span>
         </div>
       </section>
 
       {err && (
-        <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">
+        <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:text-red-300 dark:bg-red-950/40">
           {err.status === 409
             ? "You've already reviewed this stay."
             : err.status === 403
@@ -126,7 +126,7 @@ function ReviewForm({ stay, onDone }: { stay: PendingReview; onDone: () => void 
         </p>
       )}
 
-      <div className="mt-6 flex justify-end border-t border-zinc-200 pt-4">
+      <div className="mt-6 flex justify-end border-t border-zinc-200 pt-4 dark:border-zinc-800">
         <button
           type="submit"
           disabled={submit.isPending}

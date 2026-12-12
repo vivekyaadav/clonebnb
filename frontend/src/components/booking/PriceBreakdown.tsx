@@ -13,13 +13,13 @@ export function PriceBreakdown({ quote, totalLabel = "Total" }: { quote: Quote; 
     <div>
       <ul className="space-y-3">
         {rows.map(([label, amount]) => (
-          <li key={label} className="flex justify-between text-zinc-700">
-            <span className="underline decoration-zinc-300">{label}</span>
+          <li key={label} className="flex justify-between text-zinc-700 dark:text-zinc-300">
+            <span className="underline decoration-zinc-300 dark:decoration-zinc-600">{label}</span>
             <span>{formatMoney(amount)}</span>
           </li>
         ))}
       </ul>
-      <div className="mt-5 flex justify-between border-t border-zinc-200 pt-5 font-semibold">
+      <div className="mt-5 flex justify-between border-t border-zinc-200 pt-5 font-semibold dark:border-zinc-800">
         <span>{totalLabel}</span>
         <span>{formatMoney(quote.total)}</span>
       </div>

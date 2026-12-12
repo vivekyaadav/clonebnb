@@ -19,18 +19,18 @@ export function DatePanel({ stay, city, months = 2, onClose }: { stay: Stay; cit
   return (
     <div>
       <h3 className="text-[22px] font-semibold">{heading}</h3>
-      <p className="mb-6 mt-1 text-sm text-zinc-500">{sub}</p>
+      <p className="mb-6 mt-1 text-sm text-zinc-500 dark:text-zinc-400">{sub}</p>
       {availability.isError ? (
-        <p className="text-sm text-red-600">Couldn&apos;t load availability. Please refresh.</p>
+        <p className="text-sm text-red-600 dark:text-red-400">Couldn&apos;t load availability. Please refresh.</p>
       ) : (
         <StayCalendar booked={availability.data?.booked ?? new Set()} minNights={minNights} range={range} onChange={setRange} months={months} />
       )}
       <div className="mt-4 flex items-center justify-end gap-4">
-        <button type="button" onClick={() => setRange(undefined)} className="rounded-lg px-3 py-2 text-sm font-semibold underline hover:bg-zinc-100">
+        <button type="button" onClick={() => setRange(undefined)} className="rounded-lg px-3 py-2 text-sm font-semibold underline hover:bg-zinc-100 dark:hover:bg-zinc-800">
           Clear dates
         </button>
         {onClose && (
-          <button type="button" onClick={onClose} className="rounded-lg bg-zinc-900 px-5 py-2 text-sm font-semibold text-white">
+          <button type="button" onClick={onClose} className="rounded-lg bg-zinc-900 px-5 py-2 text-sm font-semibold text-white dark:bg-white dark:text-zinc-900">
             Close
           </button>
         )}

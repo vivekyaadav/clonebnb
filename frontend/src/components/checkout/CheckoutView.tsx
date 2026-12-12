@@ -85,17 +85,19 @@ export function CheckoutView({ listingId }: { listingId: string }) {
   }
 
   return (
-    <div className="mx-auto max-w-[1120px] px-6 pb-16 pt-10 md:px-10 xl:px-0">
+    <div className="mx-auto max-w-[1120px] px-6 pb-16 pt-6 md:px-10 md:pt-10 xl:px-0">
       <div className="mb-10 flex items-center gap-4">
-        <Link href={`/rooms/${listingId}`} aria-label="Back to listing" className="rounded-full p-2 hover:bg-zinc-100">
+        <Link href={`/rooms/${listingId}`} aria-label="Back to listing" className="rounded-full p-2 hover:bg-zinc-100 dark:hover:bg-zinc-800">
           <ChevronLeft size={20} />
         </Link>
-        <h1 className="text-[32px] font-semibold">Confirm and pay</h1>
+        <h1 className="text-[26px] font-semibold md:text-[32px]">Confirm and pay</h1>
       </div>
 
-      <div className="grid grid-cols-1 gap-16 lg:grid-cols-[minmax(0,1fr)_440px] lg:gap-24">
-        <div>
-          <section className="border-b border-zinc-200 pb-8">
+      {/* Two columns from 950px (summary card sticky on the right); below that the
+          summary card comes first, like Airbnb's mobile checkout. */}
+      <div className="grid grid-cols-1 gap-10 min-[950px]:grid-cols-[minmax(0,1fr)_minmax(0,440px)] min-[950px]:gap-16 lg:gap-24">
+        <div className="order-2 min-[950px]:order-1">
+          <section className="border-b border-zinc-200 pb-8 dark:border-zinc-800">
             <h2 className="mb-6 text-[22px] font-semibold">Your trip</h2>
             <div className="flex justify-between">
               <div>
@@ -113,34 +115,34 @@ export function CheckoutView({ listingId }: { listingId: string }) {
             </div>
           </section>
 
-          <section className="border-b border-zinc-200 py-8">
+          <section className="border-b border-zinc-200 py-8 dark:border-zinc-800">
             <h2 className="mb-6 text-[22px] font-semibold">Pay with</h2>
-            <div className="overflow-hidden rounded-lg border border-zinc-400">
-              <label className="block border-b border-zinc-400 px-3 py-2">
-                <span className="block text-xs text-zinc-500">Card number</span>
-                <input inputMode="numeric" autoComplete="cc-number" value={card} onChange={(e) => setCard(groupCard(e.target.value))} className="w-full outline-none" />
+            <div className="overflow-hidden rounded-lg border border-zinc-400 dark:border-zinc-600">
+              <label className="block border-b border-zinc-400 px-3 py-2 dark:border-zinc-600">
+                <span className="block text-xs text-zinc-500 dark:text-zinc-400">Card number</span>
+                <input inputMode="numeric" autoComplete="cc-number" value={card} onChange={(e) => setCard(groupCard(e.target.value))} className="w-full bg-transparent outline-none" />
               </label>
               <div className="grid grid-cols-2">
-                <label className="block border-r border-zinc-400 px-3 py-2">
-                  <span className="block text-xs text-zinc-500">Expiration</span>
-                  <input value={expiry} onChange={(e) => setExpiry(e.target.value.slice(0, 5))} placeholder="MM/YY" className="w-full outline-none" />
+                <label className="block border-r border-zinc-400 px-3 py-2 dark:border-zinc-600">
+                  <span className="block text-xs text-zinc-500 dark:text-zinc-400">Expiration</span>
+                  <input value={expiry} onChange={(e) => setExpiry(e.target.value.slice(0, 5))} placeholder="MM/YY" className="w-full bg-transparent outline-none" />
                 </label>
                 <label className="block px-3 py-2">
-                  <span className="block text-xs text-zinc-500">CVC</span>
-                  <input inputMode="numeric" value={cvc} onChange={(e) => setCvc(digits(e.target.value).slice(0, 4))} className="w-full outline-none" />
+                  <span className="block text-xs text-zinc-500 dark:text-zinc-400">CVC</span>
+                  <input inputMode="numeric" value={cvc} onChange={(e) => setCvc(digits(e.target.value).slice(0, 4))} className="w-full bg-transparent outline-none" />
                 </label>
               </div>
             </div>
-            <p className="mt-3 text-sm text-zinc-500">Demo payment — no money moves. Use a card ending 0002 to simulate a decline.</p>
+            <p className="mt-3 text-sm text-zinc-500 dark:text-zinc-400">Demo payment — no money moves. Use a card ending 0002 to simulate a decline.</p>
           </section>
 
           <section className="py-8">
             <h2 className="mb-3 text-[22px] font-semibold">Cancellation policy</h2>
-            <p className="text-zinc-700">Free cancellation before check-in. Cancel from My Trips.</p>
+            <p className="text-zinc-700 dark:text-zinc-300">Free cancellation before check-in. Cancel from My Trips.</p>
           </section>
 
           {err && (
-            <div role="alert" className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+            <div role="alert" className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:text-red-300 dark:bg-red-950/40 dark:border-red-900">
               {err.status === 409 ? (
                 <>
                   <p className="font-semibold">Those dates were just booked.</p>
@@ -157,7 +159,7 @@ export function CheckoutView({ listingId }: { listingId: string }) {
               )}
             </div>
           )}
-          {book.error && !err && <p className="mb-6 text-sm text-red-600">Network error — please try again (you won&apos;t be charged twice).</p>}
+          {book.error && !err && <p className="mb-6 text-sm text-red-600 dark:text-red-400">Network error — please try again (you won&apos;t be charged twice).</p>}
 
           {me.data ? (
             <button
@@ -168,29 +170,29 @@ export function CheckoutView({ listingId }: { listingId: string }) {
               {book.isPending || book.isSuccess ? "Confirming…" : "Confirm and pay"}
             </button>
           ) : (
-            <div className="rounded-xl border border-zinc-200 p-6">
+            <div className="rounded-xl border border-zinc-200 p-6 dark:border-zinc-800">
               <p className="text-lg font-semibold">Log in to book</p>
-              <p className="mt-1 text-sm text-zinc-500">Pick a demo account — it takes one click.</p>
+              <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Pick a demo account — it takes one click.</p>
               <button onClick={() => setLoginOpen(true)} className="mt-4 rounded-lg bg-brand px-8 py-3 font-semibold text-white">Log in</button>
               <DemoLoginModal open={loginOpen} onClose={() => setLoginOpen(false)} />
             </div>
           )}
         </div>
 
-        <aside>
-          <div className="sticky top-28 rounded-xl border border-zinc-200 p-6">
+        <aside className="order-1 min-[950px]:order-2">
+          <div className="rounded-xl border border-zinc-200 p-6 min-[950px]:sticky min-[950px]:top-[104px] dark:border-zinc-800">
             {l && (
-              <div className="flex gap-4 border-b border-zinc-200 pb-6">
-                <div className="relative h-24 w-28 shrink-0 overflow-hidden rounded-lg bg-zinc-100">
+              <div className="flex gap-4 border-b border-zinc-200 pb-6 dark:border-zinc-800">
+                <div className="relative h-24 w-28 shrink-0 overflow-hidden rounded-lg bg-zinc-100 dark:bg-zinc-800">
                   {l.photos[0] && <Image src={l.photos[0].object_key} alt={l.title} fill sizes="112px" className="object-cover" />}
                 </div>
                 <div className="min-w-0">
                   <p className="line-clamp-2 font-semibold">{l.title}</p>
-                  <p className="text-sm text-zinc-500">{roomTypeLabel(l.room_type, l.property_type)}</p>
+                  <p className="text-sm text-zinc-500 dark:text-zinc-400">{roomTypeLabel(l.room_type, l.property_type)}</p>
                   <p className="mt-1 flex items-center gap-1 text-sm">
                     <Star size={12} className="fill-current" /> {formatRating(l.rating_avg)}
-                    {l.review_count > 0 && <span className="text-zinc-500">({l.review_count})</span>}
-                    {l.host.is_superhost && <span className="text-zinc-500"> · Superhost</span>}
+                    {l.review_count > 0 && <span className="text-zinc-500 dark:text-zinc-400">({l.review_count})</span>}
+                    {l.host.is_superhost && <span className="text-zinc-500 dark:text-zinc-400"> · Superhost</span>}
                   </p>
                 </div>
               </div>
@@ -199,12 +201,12 @@ export function CheckoutView({ listingId }: { listingId: string }) {
             {quote.data ? (
               <PriceBreakdown quote={quote.data} totalLabel="Total (INR)" />
             ) : quote.isError ? (
-              <div className="text-sm text-red-600">
+              <div className="text-sm text-red-600 dark:text-red-400">
                 <p>{(quote.error as Error).message}</p>
                 <Link href={`/rooms/${listingId}`} className="mt-2 inline-block font-semibold underline">Change dates</Link>
               </div>
             ) : (
-              <div className="h-32 animate-pulse rounded bg-zinc-100" />
+              <div className="h-32 animate-pulse rounded bg-zinc-100 dark:bg-zinc-800" />
             )}
           </div>
         </aside>
@@ -217,8 +219,8 @@ function Message({ title, body, href }: { title: string; body: string; href: str
   return (
     <div className="py-32 text-center">
       <h1 className="text-2xl font-semibold">{title}</h1>
-      <p className="mt-2 text-zinc-500">{body}</p>
-      <Link href={href} className="mt-6 inline-block rounded-lg bg-zinc-900 px-6 py-3 font-semibold text-white">Back to listing</Link>
+      <p className="mt-2 text-zinc-500 dark:text-zinc-400">{body}</p>
+      <Link href={href} className="mt-6 inline-block rounded-lg bg-zinc-900 px-6 py-3 font-semibold text-white dark:bg-white dark:text-zinc-900">Back to listing</Link>
     </div>
   );
 }

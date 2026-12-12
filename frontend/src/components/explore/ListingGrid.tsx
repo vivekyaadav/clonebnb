@@ -7,11 +7,11 @@ import { useEffect, useRef } from "react";
 import { api } from "@/lib/api";
 import { isSearch, parseFilters } from "@/lib/search-api";
 
+import { GRID } from "./grid";
 import { ListingCard, ListingCardSkeleton } from "./ListingCard";
 import { SearchResults } from "./SearchResults";
 
 const PAGE_SIZE = 24;
-const GRID = "grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6";
 
 /**
  * Explore page body. With no search params (or just a category) it is the plain
@@ -48,14 +48,14 @@ function FeedGrid({ category }: { category: string | null }) {
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   if (query.isError) {
-    return <p className="py-20 text-center text-zinc-500">Couldn&apos;t load stays. Please refresh.</p>;
+    return <p className="py-20 text-center text-zinc-500 dark:text-zinc-400">Couldn&apos;t load stays. Please refresh.</p>;
   }
   const listings = query.data?.pages.flatMap((p) => p.items) ?? [];
   if (query.isSuccess && listings.length === 0) {
     return (
       <div className="py-24 text-center">
         <h2 className="text-xl font-semibold">No exact matches</h2>
-        <p className="mt-2 text-zinc-500">Try a different category.</p>
+        <p className="mt-2 text-zinc-500 dark:text-zinc-400">Try a different category.</p>
       </div>
     );
   }

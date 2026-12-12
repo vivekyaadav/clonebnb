@@ -17,7 +17,7 @@ export function PhotoCarousel({ photos, alt, priority }: { photos: Photo[]; alt:
   };
 
   return (
-    <div className="group/carousel relative aspect-[20/19] overflow-hidden rounded-xl bg-zinc-100">
+    <div className="group/carousel relative aspect-[20/19] overflow-hidden rounded-xl bg-zinc-100 dark:bg-zinc-800">
       <div className="flex h-full transition-transform duration-300 ease-out" style={{ transform: `translateX(-${index * 100}%)` }}>
         {photos.map((p, i) => (
           <div key={p.id} className="relative h-full w-full shrink-0">
@@ -38,7 +38,7 @@ export function PhotoCarousel({ photos, alt, priority }: { photos: Photo[]; alt:
         <button
           onClick={(e) => go(e, -1)}
           aria-label="Previous photo"
-          className="absolute left-3 top-1/2 hidden -translate-y-1/2 rounded-full bg-white/90 p-1.5 shadow hover:scale-105 hover:bg-white group-hover/carousel:block"
+          className="absolute left-3 top-1/2 hidden -translate-y-1/2 rounded-full bg-white/90 p-1.5 text-zinc-900 shadow hover:scale-105 hover:bg-white group-hover/carousel:block"
         >
           <ChevronLeft size={14} strokeWidth={3} />
         </button>
@@ -47,7 +47,7 @@ export function PhotoCarousel({ photos, alt, priority }: { photos: Photo[]; alt:
         <button
           onClick={(e) => go(e, 1)}
           aria-label="Next photo"
-          className="absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-full bg-white/90 p-1.5 shadow hover:scale-105 hover:bg-white group-hover/carousel:block"
+          className="absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-full bg-white/90 p-1.5 text-zinc-900 shadow hover:scale-105 hover:bg-white group-hover/carousel:block"
         >
           <ChevronRight size={14} strokeWidth={3} />
         </button>

@@ -33,10 +33,10 @@ export function StarInput({
             onClick={() => onChange(n)}
             className="rounded p-0.5 transition-transform hover:scale-110"
           >
-            <Star size={size} strokeWidth={1.5} className={n <= shown ? "fill-zinc-900 stroke-zinc-900" : "stroke-zinc-400"} />
+            <Star size={size} strokeWidth={1.5} className={n <= shown ? "fill-zinc-900 stroke-zinc-900 dark:fill-zinc-100 dark:stroke-zinc-100" : "stroke-zinc-400 dark:stroke-zinc-500"} />
           </button>
         ))}
-        <span className="ml-2 w-16 text-sm text-zinc-500">{LABELS[shown]}</span>
+        <span className="ml-2 w-16 text-sm text-zinc-500 dark:text-zinc-400">{LABELS[shown]}</span>
       </div>
     </div>
   );

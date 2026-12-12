@@ -9,6 +9,7 @@ import { useState } from "react";
 import { ListingCard } from "@/components/explore/ListingCard";
 import { useToast } from "@/components/notifications/Toaster";
 import { LoginPrompt } from "@/components/trips/LoginPrompt";
+import { pageFrame, pageTitle } from "@/components/trips/TripsView";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Modal } from "@/components/ui/Modal";
 import { ApiError } from "@/lib/api";
@@ -48,7 +49,7 @@ export function WishlistDetail({ id }: { id: string }) {
   if (me.isPending) return null;
   if (!me.data)
     return (
-      <div className="px-6 pt-10 md:px-10 xl:px-20">
+      <div className={pageFrame}>
         <LoginPrompt title="Log in to view your wishlists" text="You can create, view, or edit wishlists once you've logged in." />
       </div>
     );
@@ -63,24 +64,24 @@ export function WishlistDetail({ id }: { id: string }) {
   }
 
   return (
-    <div className="px-6 pb-16 pt-8 md:px-10 xl:px-20">
-      <div className="mb-6 flex items-center justify-between">
-        <Link href="/wishlists" aria-label="Back to wishlists" className="-ml-2 rounded-full p-2 hover:bg-zinc-100">
+    <div className={pageFrame}>
+      <div className="mb-4 flex items-center justify-between md:mb-6">
+        <Link href="/wishlists" aria-label="Back to wishlists" className="-ml-2 rounded-full p-2 hover:bg-zinc-100 dark:hover:bg-zinc-800">
           <ChevronLeft size={20} />
         </Link>
         <div className="relative">
-          <button onClick={() => setMenu((m) => !m)} aria-label="Wishlist settings" className="rounded-full p-2 hover:bg-zinc-100">
+          <button onClick={() => setMenu((m) => !m)} aria-label="Wishlist settings" className="rounded-full p-2 hover:bg-zinc-100 dark:hover:bg-zinc-800">
             <Ellipsis size={20} />
           </button>
           {menu && (
-            <div className="absolute right-0 z-20 mt-2 w-44 overflow-hidden rounded-xl bg-white py-2 shadow-[0_2px_16px_rgba(0,0,0,0.12)]">
+            <div className="absolute right-0 z-20 mt-2 w-44 overflow-hidden rounded-xl bg-white py-2 shadow-[0_2px_16px_rgba(0,0,0,0.12)] dark:bg-zinc-900 dark:ring-1 dark:ring-zinc-800">
               <button
-                className="block w-full px-4 py-3 text-left text-sm hover:bg-zinc-50"
+                className="block w-full px-4 py-3 text-left text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800"
                 onClick={() => { setName(list.data?.name ?? ""); setRenaming(true); setMenu(false); }}
               >
                 Rename
               </button>
-              <button className="block w-full px-4 py-3 text-left text-sm hover:bg-zinc-50" onClick={() => { setDeleting(true); setMenu(false); }}>
+              <button className="block w-full px-4 py-3 text-left text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800" onClick={() => { setDeleting(true); setMenu(false); }}>
                 Delete
               </button>
             </div>
@@ -88,20 +89,21 @@ export function WishlistDetail({ id }: { id: string }) {
         </div>
       </div>
       {list.isPending ? (
-        <div className="h-9 w-64 animate-pulse rounded bg-zinc-100" />
+        <div className="h-9 w-64 animate-pulse rounded bg-zinc-100 dark:bg-zinc-800" />
       ) : (
         <>
-          <h1 className="text-[32px] font-semibold">{list.data.name}</h1>
+          <h1 className={pageTitle}>{list.data.name}</h1>
+          <p className="mt-1 text-zinc-500 dark:text-zinc-400">{list.data.listings.length} saved</p>
           {list.data.listings.length === 0 ? (
             <div className="mt-8 max-w-md">
               <h2 className="text-[22px] font-semibold">Nothing saved yet</h2>
-              <p className="mt-2 text-zinc-500">When you find a place you like, tap the heart icon to save it here.</p>
-              <Link href="/" className="mt-6 inline-block rounded-lg bg-zinc-900 px-6 py-3 font-semibold text-white hover:bg-black">
-                Start exploring
+              <p className="mt-2 text-zinc-500 dark:text-zinc-400">When you find a place you like, tap the heart icon to save it here.</p>
+              <Link href="/" className="mt-6 inline-block rounded-lg bg-zinc-900 px-6 py-3 font-semibold text-white hover:bg-black dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200">
+                Start searching
               </Link>
             </div>
           ) : (
-            <ul className="mt-8 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <ul className="mt-6 grid grid-cols-1 gap-x-6 gap-y-10 min-[550px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 md:mt-8">
               {list.data.listings.map((l) => (
                 <li key={l.id}><ListingCard listing={l} /></li>
               ))}
@@ -118,14 +120,14 @@ export function WishlistDetail({ id }: { id: string }) {
             if (name.trim()) rename.mutate(name.trim());
           }}
         >
-          <label className="block rounded-lg border border-zinc-400 px-3 py-2 focus-within:border-zinc-900">
-            <span className="block text-xs text-zinc-500">Name</span>
+          <label className="block rounded-lg border border-zinc-400 px-3 py-2 focus-within:border-zinc-900 dark:border-zinc-600 dark:focus-within:border-zinc-100">
+            <span className="block text-xs text-zinc-500 dark:text-zinc-400">Name</span>
             <input autoFocus value={name} maxLength={50} onChange={(e) => setName(e.target.value)} className="w-full bg-transparent outline-none" />
           </label>
-          {rename.isError && <p className="mt-3 text-sm text-red-600">{(rename.error as Error).message}</p>}
-          <div className="mt-6 flex justify-between border-t border-zinc-200 pt-4">
-            <button type="button" onClick={() => setRenaming(false)} className="rounded-lg px-3 py-2 font-semibold underline hover:bg-zinc-100">Cancel</button>
-            <button type="submit" disabled={!name.trim() || rename.isPending} className="rounded-lg bg-zinc-900 px-6 py-3 font-semibold text-white disabled:bg-zinc-300">
+          {rename.isError && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{(rename.error as Error).message}</p>}
+          <div className="mt-6 flex justify-between border-t border-zinc-200 pt-4 dark:border-zinc-800">
+            <button type="button" onClick={() => setRenaming(false)} className="rounded-lg px-3 py-2 font-semibold underline hover:bg-zinc-100 dark:hover:bg-zinc-800">Cancel</button>
+            <button type="submit" disabled={!name.trim() || rename.isPending} className="rounded-lg bg-zinc-900 px-6 py-3 font-semibold text-white disabled:bg-zinc-300 dark:bg-white dark:text-zinc-900 dark:disabled:bg-zinc-700">
               Save
             </button>
           </div>

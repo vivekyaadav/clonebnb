@@ -120,11 +120,11 @@ export function ListingEditor({ listingId }: { listingId?: string }) {
   if (me.isPending) return null;
   if (!me.data?.is_host)
     return (
-      <div className="mx-auto max-w-[900px] px-6">
+      <div className="mx-auto max-w-[820px] px-6 md:px-10">
         <LoginPrompt title="Log in as a host" text="Only hosts can create and edit listings." />
       </div>
     );
-  if (listingId && existing.isPending) return <div className="mx-auto mt-10 h-96 max-w-[900px] animate-pulse rounded-xl bg-zinc-100" />;
+  if (listingId && existing.isPending) return <div className="mx-auto mt-10 h-96 max-w-[820px] animate-pulse rounded-2xl bg-zinc-100 dark:bg-zinc-800" />;
   if (listingId && existing.isError)
     return (
       <div className="py-32 text-center">
@@ -183,10 +183,10 @@ function EditorForm({ listing }: { listing?: ListingDetail }) {
   const grouped = Object.groupBy(amenities.data ?? [], (a) => a.category);
 
   return (
-    <form onSubmit={(e) => e.preventDefault()} className="mx-auto max-w-[900px] px-6 pb-32 pt-10 md:px-10">
-      <div className="mb-10 flex items-center gap-4">
-        <Link href="/host" aria-label="Back to dashboard" className="rounded-full p-2 hover:bg-zinc-100"><ChevronLeft size={20} /></Link>
-        <h1 className="text-[32px] font-semibold">{listing ? "Edit listing" : "Create a listing"}</h1>
+    <form onSubmit={(e) => e.preventDefault()} className="mx-auto w-full max-w-[820px] space-y-6 px-4 pb-36 pt-6 sm:px-6 md:px-10 md:pt-10">
+      <div className="mb-2 flex items-center gap-3 md:mb-4 md:gap-4">
+        <Link href="/host" aria-label="Back to dashboard" className="-ml-2 rounded-full p-2 hover:bg-zinc-100 dark:hover:bg-zinc-800"><ChevronLeft size={20} /></Link>
+        <h1 className="text-[26px] font-semibold leading-tight md:text-[32px]">{listing ? "Edit listing" : "Create a listing"}</h1>
       </div>
 
       <Section title="The basics">
@@ -229,7 +229,7 @@ function EditorForm({ listing }: { listing?: ListingDetail }) {
       </Section>
 
       <Section title="Capacity">
-        <div id="f-beds" className="divide-y divide-zinc-200">
+        <div id="f-beds" className="divide-y divide-zinc-200 dark:divide-zinc-800">
           <Counter label="Guests" value={form.max_guests} min={1} max={16} onChange={(v) => set("max_guests", v)} />
           <Counter label="Bedrooms" value={form.bedrooms} min={0} max={20} onChange={(v) => set("bedrooms", v)} />
           <Counter label="Beds" value={form.beds} min={1} max={30} onChange={(v) => set("beds", v)} />
@@ -253,9 +253,9 @@ function EditorForm({ listing }: { listing?: ListingDetail }) {
         {Object.entries(grouped).map(([cat, list]) => (
           <div key={cat} className="mb-6">
             <h3 className="mb-3 font-semibold">{cat}</h3>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               {list?.map((a) => (
-                <label key={a.code} className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-sm ${form.amenities.includes(a.code) ? "border-zinc-900 bg-zinc-50" : "border-zinc-200 hover:border-zinc-400"}`}>
+                <label key={a.code} className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-sm ${form.amenities.includes(a.code) ? "border-zinc-900 bg-zinc-50 ring-1 ring-zinc-900 dark:border-zinc-100 dark:bg-zinc-800 dark:ring-zinc-100" : "border-zinc-200 hover:border-zinc-400 dark:border-zinc-700 dark:hover:border-zinc-500"}`}>
                   <input type="checkbox" className="sr-only" checked={form.amenities.includes(a.code)} onChange={() => toggle("amenities", a.code)} />
                   <Icon name={a.icon} size={20} /> {a.name}
                 </label>
@@ -271,7 +271,7 @@ function EditorForm({ listing }: { listing?: ListingDetail }) {
             const on = form.categories.includes(c.slug);
             return (
               <button key={c.slug} type="button" aria-pressed={on} onClick={() => toggle("categories", c.slug)}
-                className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm ${on ? "border-zinc-900 bg-zinc-900 text-white" : "border-zinc-300 hover:border-zinc-900"}`}>
+                className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm ${on ? "border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-zinc-900" : "border-zinc-300 hover:border-zinc-900 dark:border-zinc-600 dark:hover:border-zinc-200"}`}>
                 <Icon name={c.icon} size={16} /> {c.name}
               </button>
             );
@@ -282,14 +282,15 @@ function EditorForm({ listing }: { listing?: ListingDetail }) {
       <Section title="Photos" hint="The first photo is the cover. Use ★ to make another photo the cover.">
         <div id="f-photos">
           <PhotoUploader photos={form.photos} onChange={(fn) => setForm((f) => ({ ...f, photos: fn(f.photos) }))} />
-          {errors.photos && <p className="mt-2 text-sm text-red-600">{errors.photos}</p>}
+          {errors.photos && <p className="mt-2 text-sm text-red-600 dark:text-red-400">{errors.photos}</p>}
         </div>
       </Section>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white">
-        <div className="mx-auto flex max-w-[900px] flex-wrap items-center justify-end gap-3 px-6 py-4 md:px-10">
+      {/* Sticky action bar (Airbnb's host flow footer); buttons split the width on phones. */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white/95 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95">
+        <div className="mx-auto flex max-w-[820px] flex-wrap items-center justify-end gap-3 px-4 py-3 sm:px-6 md:px-10 md:py-4">
           {apiErr && (
-            <p role="alert" className="mr-auto text-sm text-red-600">
+            <p role="alert" className="w-full text-sm text-red-600 dark:text-red-400 sm:mr-auto sm:w-auto">
               {apiErr.status === 409 ? (
                 <>This listing was changed elsewhere. <button type="button" className="font-semibold underline" onClick={() => location.reload()}>Reload</button></>
               ) : (
@@ -297,13 +298,13 @@ function EditorForm({ listing }: { listing?: ListingDetail }) {
               )}
             </p>
           )}
-          {Object.keys(errors).length > 0 && !apiErr && <p className="mr-auto text-sm text-red-600">Please fix the highlighted fields.</p>}
+          {Object.keys(errors).length > 0 && !apiErr && <p className="w-full text-sm text-red-600 dark:text-red-400 sm:mr-auto sm:w-auto">Please fix the highlighted fields.</p>}
           <button type="button" onClick={() => submit("draft")} disabled={!!saving}
-            className="rounded-lg border border-zinc-900 px-5 py-3 font-semibold hover:bg-zinc-50 disabled:opacity-50">
+            className="flex-1 rounded-lg border border-zinc-900 px-5 py-3 font-semibold hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-200 dark:hover:bg-zinc-800 sm:flex-none">
             {saving === "draft" ? "Saving…" : "Save as draft"}
           </button>
           <button type="button" onClick={() => submit("published")} disabled={!!saving}
-            className="rounded-lg bg-brand px-6 py-3 font-semibold text-white hover:brightness-95 disabled:opacity-50">
+            className="flex-1 rounded-lg bg-brand px-6 py-3 font-semibold text-white hover:brightness-95 disabled:opacity-50 sm:flex-none">
             {saving === "published" ? "Publishing…" : listing?.status === "published" ? "Save & publish" : "Publish"}
           </button>
         </div>
@@ -312,13 +313,14 @@ function EditorForm({ listing }: { listing?: ListingDetail }) {
   );
 }
 
-const inputCls = "w-full rounded-lg border border-zinc-400 px-3 py-3 outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900";
+const inputCls =
+  "w-full rounded-lg border border-zinc-400 bg-white px-3 py-3 outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 dark:border-zinc-600 dark:bg-zinc-900 dark:focus:border-zinc-100 dark:focus:ring-zinc-100";
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section className="border-b border-zinc-200 py-8">
-      <h2 className="text-[22px] font-semibold">{title}</h2>
-      {hint && <p className="mt-1 text-sm text-zinc-500">{hint}</p>}
+    <section className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900 sm:p-6 md:p-8">
+      <h2 className="text-[20px] font-semibold md:text-[22px]">{title}</h2>
+      {hint && <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{hint}</p>}
       <div className="mt-6 space-y-6">{children}</div>
     </section>
   );
@@ -329,10 +331,10 @@ function Field({ id, label, error, hint, children }: { id: string; label: string
     <div>
       <label htmlFor={`f-${id}`} className="mb-2 flex justify-between text-sm font-semibold">
         {label}
-        {hint && <span className="font-normal text-zinc-500">{hint}</span>}
+        {hint && <span className="font-normal text-zinc-500 dark:text-zinc-400">{hint}</span>}
       </label>
       {children}
-      {error && <p className="mt-1.5 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-1.5 text-sm text-red-600 dark:text-red-400">{error}</p>}
     </div>
   );
 }

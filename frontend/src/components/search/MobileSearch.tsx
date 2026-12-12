@@ -34,13 +34,13 @@ export function MobileSearch() {
 
   const card = (s: Step, label: string, value: string, body: React.ReactNode) =>
     step === s ? (
-      <section className="rounded-3xl bg-white p-6 shadow-[0_4px_20px_rgba(0,0,0,0.12)]">
+      <section className="rounded-3xl bg-white p-6 shadow-[0_4px_20px_rgba(0,0,0,0.12)] dark:bg-zinc-900">
         <h3 className="mb-4 text-2xl font-semibold">{label}</h3>
         {body}
       </section>
     ) : (
-      <button type="button" onClick={() => setStep(s)} className="flex w-full justify-between rounded-2xl bg-white p-5 text-sm shadow-[0_2px_8px_rgba(0,0,0,0.1)]">
-        <span className="text-zinc-500">{label}</span>
+      <button type="button" onClick={() => setStep(s)} className="flex w-full justify-between rounded-2xl bg-white p-5 text-sm shadow-[0_2px_8px_rgba(0,0,0,0.1)] dark:bg-zinc-900">
+        <span className="text-zinc-500 dark:text-zinc-400">{label}</span>
         <span className="font-semibold">{value}</span>
       </button>
     );
@@ -50,16 +50,16 @@ export function MobileSearch() {
       <button
         type="button"
         onClick={start}
-        className="mx-6 mt-3 flex w-[calc(100%-3rem)] items-center gap-4 rounded-full border border-zinc-200 px-5 py-2.5 text-left shadow-[0_3px_10px_rgba(0,0,0,0.1)]"
+        className="flex w-full items-center gap-4 rounded-full border border-zinc-200 bg-white px-5 py-2.5 text-left shadow-[0_3px_10px_rgba(0,0,0,0.1)] dark:border-zinc-700 dark:bg-zinc-800 dark:shadow-black/40"
       >
         <Search size={20} />
         <span className="min-w-0">
           <span className="block truncate text-sm font-semibold">{filters.q ?? "Where to?"}</span>
-          <span className="block truncate text-xs text-zinc-500">{summary}</span>
+          <span className="block truncate text-xs text-zinc-500 dark:text-zinc-400">{summary}</span>
         </span>
       </button>
       <Modal open={open} onClose={() => setOpen(false)} size="full" title="Stays">
-        <div className="flex min-h-full flex-col bg-zinc-100">
+        <div className="flex min-h-full flex-col bg-zinc-100 dark:bg-zinc-800">
           <div className="flex-1 space-y-3 p-3">
             {card(
               "where",
@@ -71,7 +71,7 @@ export function MobileSearch() {
                   value={draft.q}
                   onChange={(e) => patch({ q: e.target.value })}
                   placeholder="Search destinations"
-                  className="mb-4 w-full rounded-xl border border-zinc-400 px-4 py-3 outline-none focus:border-zinc-900"
+                  className="mb-4 w-full rounded-xl border border-zinc-400 px-4 py-3 outline-none focus:border-zinc-900 dark:focus:border-zinc-100 dark:border-zinc-500"
                 />
                 <WherePanel
                   query={draft.q}
@@ -97,7 +97,7 @@ export function MobileSearch() {
             )}
             {card("who", "Who's coming?", guestsLabel(draft) ?? "Add guests", <WhoPanel draft={draft} onChange={patch} />)}
           </div>
-          <div className="sticky bottom-0 flex items-center justify-between border-t border-zinc-200 bg-white px-6 py-4">
+          <div className="sticky bottom-0 flex items-center justify-between border-t border-zinc-200 bg-white px-6 py-4 dark:border-zinc-800 dark:bg-zinc-900">
             <button
               type="button"
               className="font-semibold underline"

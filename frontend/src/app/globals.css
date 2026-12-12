@@ -1,9 +1,20 @@
 @import "tailwindcss";
 
+/* Dark mode is class-based (next-themes sets class="dark" on <html>). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #ffffff;
   --foreground: #222222;
   --brand: #e5484d;
+  color-scheme: light;
+}
+
+.dark {
+  --background: #121212;
+  --foreground: #ececec;
+  --brand: #ef5f63;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -55,4 +66,29 @@ body {
   background: #222;
   color: #fff !important;
   text-decoration: none;
+}
+/* Dark mode: same shapes, inverted tones. */
+.dark .rdp-booked .rdp-day_button,
+.dark .rdp-booked button {
+  color: rgb(82 82 91);
+}
+.dark .rdp-range-middle {
+  background: rgb(39 39 42);
+}
+.dark .rdp-range-middle button {
+  color: #ececec;
+}
+.dark .rdp-range-start {
+  background: linear-gradient(to right, transparent 50%, rgb(39 39 42) 50%);
+}
+.dark .rdp-range-end {
+  background: linear-gradient(to left, transparent 50%, rgb(39 39 42) 50%);
+}
+.dark .rdp-range-start.rdp-range-end {
+  background: none;
+}
+.dark .rdp-range-start button,
+.dark .rdp-range-end button {
+  background: #ececec;
+  color: #121212 !important;
 }

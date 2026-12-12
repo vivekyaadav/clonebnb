@@ -10,7 +10,11 @@ import { ListingView } from "@/components/listing/ListingView";
 export default function RoomPage({ params }: PageProps<"/rooms/[id]">) {
   return (
     <>
-      <Header wide={false} />
+      {/* Mobile listing pages are full-bleed (floating back button), like Airbnb.
+          `contents` keeps the header's position: sticky working from md up. */}
+      <div className="hidden md:contents">
+        <Header wide={false} />
+      </div>
       <main className="flex-1">
         <Suspense fallback={<ListingSkeleton />}>
           <Room params={params} />

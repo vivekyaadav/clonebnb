@@ -29,19 +29,19 @@ export function Modal({ open, onClose, title, children, size = "md" }: Props) {
   if (!open) return null;
   const width = { md: "md:max-w-xl", lg: "md:max-w-4xl", full: "md:max-w-none" }[size];
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 md:items-center" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 md:items-center dark:bg-black/70" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className={`flex h-full w-full flex-col overflow-hidden bg-white shadow-2xl md:h-auto md:max-h-[90vh] md:rounded-2xl ${width} ${size === "full" ? "md:h-full md:max-h-none md:rounded-none" : ""}`}
+        className={`flex h-full w-full flex-col overflow-hidden bg-white shadow-2xl md:h-auto md:max-h-[90vh] md:rounded-2xl ${width} ${size === "full" ? "md:h-full md:max-h-none md:rounded-none" : ""} dark:bg-zinc-900 dark:md:ring-1 dark:md:ring-zinc-800`}
       >
-        <div className="relative flex min-h-16 items-center justify-center border-b border-zinc-200 px-6">
+        <div className="relative flex min-h-16 items-center justify-center border-b border-zinc-200 px-6 dark:border-zinc-800">
           <button
             onClick={onClose}
             aria-label="Close"
-            className="absolute left-4 rounded-full p-2 hover:bg-zinc-100"
+            className="absolute left-4 rounded-full p-2 hover:bg-zinc-100 dark:hover:bg-zinc-800"
           >
             <X size={18} />
           </button>

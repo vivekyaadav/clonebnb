@@ -19,7 +19,7 @@ export function MobileReserveBar({ listing, stay }: { listing: ListingDetail; st
   const { request, quote } = stay;
   return (
     <>
-      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between border-t border-zinc-200 bg-white px-6 py-4 lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between border-t border-zinc-200 bg-white px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden dark:bg-zinc-900 dark:border-zinc-800">
         <div>
           <p>
             <span className="font-semibold">{formatMoney(quote.data?.total ?? listing.price_per_night)}</span>{" "}
@@ -44,13 +44,13 @@ export function MobileReserveBar({ listing, stay }: { listing: ListingDetail; st
           <DatePanel stay={stay} city={listing.city} months={1} />
           <h3 className="mt-8 text-lg font-semibold">Guests</h3>
           <GuestPicker value={stay.guests} onChange={stay.setGuests} maxGuests={listing.max_guests} />
-          {quote.isError && <p className="mt-4 text-sm text-red-600">{(quote.error as Error).message}</p>}
+          {quote.isError && <p className="mt-4 text-sm text-red-600 dark:text-red-400">{(quote.error as Error).message}</p>}
           {quote.data && (
             <div className="mt-8">
               <PriceBreakdown quote={quote.data} />
             </div>
           )}
-          <button type="button" onClick={() => setOpen(false)} className="mt-8 w-full rounded-lg bg-zinc-900 py-3 font-semibold text-white">
+          <button type="button" onClick={() => setOpen(false)} className="mt-8 w-full rounded-lg bg-zinc-900 py-3 font-semibold text-white dark:bg-white dark:text-zinc-900">
             Done
           </button>
         </div>

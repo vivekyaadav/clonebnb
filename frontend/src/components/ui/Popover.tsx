@@ -30,7 +30,7 @@ export function Popover({
   return (
     <div
       ref={ref}
-      className={`absolute z-40 rounded-2xl bg-white p-6 shadow-[0_6px_20px_rgba(0,0,0,0.2)] ${className}`}
+      className={`absolute z-40 rounded-2xl bg-white p-6 shadow-[0_6px_20px_rgba(0,0,0,0.2)] ${className} dark:bg-zinc-900`}
     >
       {children}
     </div>
