@@ -26,9 +26,24 @@ def seed_booking(db: Database) -> None:
     booking_seed.run(db)
 
 
+def seed_users_events(db: Database) -> None:
+    from seed import property as property_seed
+
+    property_seed.backfill_user_events(db)
+
+
+def seed_booking_extras(db: Database) -> None:
+    from seed import booking_extras
+
+    booking_extras.run(db)
+
+
 SEEDERS = {
     "property": ("services.property.app.settings", seed_property),
     "booking": ("services.booking.app.settings", seed_booking),
+    # P4 additions for databases seeded earlier (both idempotent):
+    "users-events": ("services.property.app.settings", seed_users_events),
+    "booking-extras": ("services.booking.app.settings", seed_booking_extras),
 }
 
 

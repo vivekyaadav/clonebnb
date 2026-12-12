@@ -14,7 +14,7 @@ from typing import Any
 
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from shared.db import Database, utcnow
 from shared.events import add_outbox_event
@@ -109,6 +109,10 @@ def quote(db: Database, req: StayRequest, today: date) -> Price:
 
 
 def booking_payload(b: Booking) -> dict[str, Any]:
+    """Event payload. Carries display data (listing title, names) so consumers such
+    as the notification service need no call back into this or any other service."""
+    session = object_session(b)
+    snap = session.get(ListingSnapshot, b.listing_id) if session is not None else None
     return {
         "booking_id": b.id,
         "listing_id": b.listing_id,
@@ -120,6 +124,9 @@ def booking_payload(b: Booking) -> dict[str, Any]:
         "status": b.status,
         "total": b.total,
         "currency": b.currency,
+        "listing_title": snap.title if snap else "",
+        "guest_name": b.guest_name,
+        "host_name": snap.host_name if snap else "",
     }
 
 

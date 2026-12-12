@@ -55,4 +55,30 @@ def test_booking_seed(tmp_path):
         assert s.scalar(select(func.count()).select_from(Outbox)) == upcoming  # future only
         nights = s.scalar(select(func.count()).select_from(BookedNight))
         assert nights == sum(b.nights for b in s.scalars(select(Booking)))
+
+    # P4 extras: recent completed stays without reviews, each with booking.completed.
+    from seed import booking_extras
+    from services.booking.app.clock import today_ist
+
+    made = booking_extras.run(db)
+    assert made >= 18
+    assert booking_extras.run(db) == 0  # idempotent
+    guests = sorted(data.guests, key=lambda u: u.name)
+    with db.read() as s:
+        completed_events = s.scalars(
+            select(Outbox).where(Outbox.event_type == "booking.completed")
+        ).all()
+        assert len(completed_events) == made
+        extra_ids = {e.aggregate_id for e in completed_events}
+        extras = s.scalars(select(Booking).where(Booking.id.in_(extra_ids))).all()
+        assert not extra_ids & {r.booking_id for r in reviews}
+        assert {g.id for g in guests[:5]} <= {b.guest_id for b in extras}
+        for b in extras:
+            assert b.status == "completed" and b.check_out < today_ist()
+            assert b.guest_id != b.host_id
+        payload = completed_events[0].payload["payload"]
+        assert {"listing_title", "guest_name", "host_name"} <= payload.keys()
+        # still no double-booked night anywhere (PK would have failed), counts agree
+        nights = s.scalar(select(func.count()).select_from(BookedNight))
+        assert nights == sum(b.nights for b in s.scalars(select(Booking)))
     db.dispose()

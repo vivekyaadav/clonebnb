@@ -16,7 +16,12 @@ def test_migrations_create_schema(tmp_path):
     upgrade_to_head(ALEMBIC_INI, path)
     upgrade_to_head(ALEMBIC_INI, path)  # idempotent
     engine = create_sqlite_engine(path)
-    assert set(inspect(engine).get_table_names()) == {"alembic_version", "processed_events"}
+    assert set(inspect(engine).get_table_names()) == {
+        "alembic_version",
+        "processed_events",
+        "notifications",
+        "recipients",
+    }
     engine.dispose()
 
 
@@ -24,6 +29,7 @@ def test_migrations_create_schema(tmp_path):
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "notification.db"))
     monkeypatch.setenv("OUTBOX_RELAY_ENABLED", "false")
+    monkeypatch.setenv("CONSUMER_ENABLED", "false")
     settings_mod = importlib.import_module("services.notification.app.settings")
     settings_mod.get_settings.cache_clear()
     main = importlib.reload(importlib.import_module("services.notification.app.main"))

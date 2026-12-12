@@ -26,7 +26,8 @@
 	handle /api/search/* {
 		reverse_proxy search:8000
 	}
-	handle /api/notifications/* {
+	@notifications path /api/notifications /api/notifications/*
+	handle @notifications {
 		# flush immediately so Server-Sent Events are not buffered
 		reverse_proxy notification:8000 {
 			flush_interval -1

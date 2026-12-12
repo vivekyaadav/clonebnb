@@ -121,9 +121,13 @@ def test_seed_emits_one_full_state_event_per_listing(db_path):
 
     db = Database(db_path)
     with db.read() as s:
-        rows = s.scalars(select(Outbox).order_by(Outbox.id)).all()
+        rows = s.scalars(
+            select(Outbox).where(Outbox.event_type == "listing.created").order_by(Outbox.id)
+        ).all()
+        users = s.scalars(select(Outbox).where(Outbox.event_type == "user.upserted")).all()
     db.dispose()
     assert len(rows) == len(generate().listings)
+    assert len(users) == len(generate().users)  # recipient directory for notifications
     env = rows[0].payload
     assert env["event_type"] == "listing.created" and env["version"] == 1
     for key in (

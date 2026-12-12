@@ -4,6 +4,7 @@ from shared.config import DatabaseSettings
 
 API_PREFIX = "/api/property"
 TOPIC = "property-events"
+BOOKING_TOPIC = "booking-events"
 
 
 class Settings(DatabaseSettings):
@@ -17,6 +18,10 @@ class Settings(DatabaseSettings):
     s3_bucket: str = "clonebnb-photos"
     s3_access_key_id: str = ""
     s3_secret_access_key: str = ""
+
+    # booking-events consumer (review eligibility); off in unit tests.
+    consumer_enabled: bool = True
+    consumer_group: str = "property-service"
 
     # Auth cookie: Secure only when served over HTTPS (behind Cloudflare in production).
     auth_cookie_secure: bool = False

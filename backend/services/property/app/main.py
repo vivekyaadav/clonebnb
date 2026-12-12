@@ -1,27 +1,62 @@
-from fastapi import Request, status
+import asyncio
+from contextlib import asynccontextmanager, suppress
+
+from fastapi import FastAPI, Request, status
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from shared.app import create_app, database_lifespan
+from shared.consumer import EventConsumer
 from shared.outbox import key_by_aggregate
 
-from . import host_routes, uploads
-from .models import Outbox
+from . import host_routes, reviews, uploads, wishlists
+from .booking_events import apply_booking_event
+from .models import Outbox, ProcessedEvent
 from .routes import router
-from .settings import API_PREFIX, TOPIC, get_settings
+from .settings import API_PREFIX, BOOKING_TOPIC, TOPIC, get_settings
 
 settings = get_settings()
+_base_lifespan = database_lifespan(
+    settings, outbox_model=Outbox, topic=TOPIC, key_fn=key_by_aggregate
+)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """DB + outbox relay (shared), plus the booking-events consumer."""
+    async with _base_lifespan(app):
+        task = None
+        if settings.consumer_enabled:
+            consumer = EventConsumer(
+                app.state.db,
+                ProcessedEvent,
+                apply_booking_event,
+                topics=(BOOKING_TOPIC,),
+                group_id=settings.consumer_group,
+                bootstrap_servers=settings.kafka_bootstrap,
+            )
+            task = asyncio.create_task(consumer.run_forever(), name="booking-consumer")
+        try:
+            yield
+        finally:
+            if task is not None:
+                task.cancel()
+                with suppress(asyncio.CancelledError):
+                    await task
+
 
 app = create_app(
     service_name=settings.service_name,
     api_prefix=API_PREFIX,
     log_level=settings.log_level,
-    lifespan=database_lifespan(settings, outbox_model=Outbox, topic=TOPIC, key_fn=key_by_aggregate),
+    lifespan=lifespan,
 )
 app.include_router(router)
 app.include_router(host_routes.router)
 app.include_router(uploads.router)
+app.include_router(reviews.router)
+app.include_router(wishlists.router)
 
 
 @app.exception_handler(RequestValidationError)

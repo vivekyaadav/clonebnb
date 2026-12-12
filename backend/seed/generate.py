@@ -200,6 +200,17 @@ def _reviews(
     return reviews
 
 
+def _lng_offset(offset: float, lng: float, themes: list[str]) -> float:
+    """Scatter beach stays landward only, so map pins don't land in the sea.
+
+    Beach towns' reference points sit on the shoreline: on India's west coast
+    the land is east (+lng), on the east coast (lng > 78) it is west (-lng).
+    """
+    if "beach" not in themes:
+        return offset
+    return abs(offset) if lng < 78 else -abs(offset)
+
+
 @cache
 def generate() -> SeedData:
     rng = random.Random(SEED)
@@ -214,7 +225,7 @@ def generate() -> SeedData:
 
     listings: list[SeedListing] = []
     titles: set[str] = set()
-    for n, ((city, state, lat, lng, _themes, areas), theme) in enumerate(plan):
+    for n, ((city, state, lat, lng, themes, areas), theme) in enumerate(plan):
         t = c.THEMES[theme]
         host = hosts[n % len(hosts)]
         while True:  # re-draw until the title is unique across the catalogue
@@ -292,7 +303,7 @@ def generate() -> SeedData:
             city=city,
             state=state,
             lat=round(lat + rng.uniform(-0.03, 0.03), 6),
-            lng=round(lng + rng.uniform(-0.03, 0.03), 6),
+            lng=round(lng + _lng_offset(rng.uniform(-0.03, 0.03), lng, themes), 6),
             created_at=created,
             amenities=amenities,
             categories=categories,
