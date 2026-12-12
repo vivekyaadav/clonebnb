@@ -6,7 +6,7 @@ with keyset pagination on id (UUIDv7, so newest first), never OFFSET.
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
@@ -35,6 +35,62 @@ def _card(listing: m.Listing, max_photos: int | None = 6) -> dict:
         }
     )
     return data.model_dump()
+
+
+def listing_detail(db: Session, listing: m.Listing) -> dict:
+    """Full ListingDetail payload (rating breakdown + host stats). Shared with host routes."""
+    ratings = None
+    if listing.review_count:
+        R = m.Review
+        avgs = db.execute(
+            select(
+                *(
+                    func.avg(getattr(R, c))
+                    for c in (
+                        "cleanliness",
+                        "accuracy",
+                        "check_in",
+                        "communication",
+                        "location",
+                        "value",
+                    )
+                )
+            ).where(R.listing_id == listing.id)
+        ).one()
+        dist = dict(
+            db.execute(
+                select(R.rating, func.count()).where(R.listing_id == listing.id).group_by(R.rating)
+            ).all()
+        )
+        ratings = s.RatingBreakdown(
+            cleanliness=avgs[0],
+            accuracy=avgs[1],
+            check_in=avgs[2],
+            communication=avgs[3],
+            location=avgs[4],
+            value=avgs[5],
+            distribution={star: dist.get(star, 0) for star in range(5, 0, -1)},
+        )
+
+    host_listing_count, host_review_count = db.execute(
+        select(func.count(), func.coalesce(func.sum(m.Listing.review_count), 0)).where(
+            m.Listing.host_id == listing.host_id, *_visible()
+        )
+    ).one()
+
+    return {
+        **_card(listing, max_photos=None),
+        **{
+            c: getattr(listing, c)
+            for c in ("description", "bathrooms", "cleaning_fee", "min_nights", "status", "version")
+        },
+        "host": listing.host,
+        "host_listing_count": host_listing_count,
+        "host_review_count": host_review_count,
+        "amenities": listing.amenities,
+        "categories": listing.categories,
+        "ratings": ratings,
+    }
 
 
 # ---------------------------------------------------------------- reference data
@@ -93,58 +149,7 @@ def get_listing(listing_id: str, db: DB):
     if listing is None or listing.status != "published":
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Listing not found")
 
-    ratings = None
-    if listing.review_count:
-        R = m.Review
-        avgs = db.execute(
-            select(
-                *(
-                    func.avg(getattr(R, c))
-                    for c in (
-                        "cleanliness",
-                        "accuracy",
-                        "check_in",
-                        "communication",
-                        "location",
-                        "value",
-                    )
-                )
-            ).where(R.listing_id == listing.id)
-        ).one()
-        dist = dict(
-            db.execute(
-                select(R.rating, func.count()).where(R.listing_id == listing.id).group_by(R.rating)
-            ).all()
-        )
-        ratings = s.RatingBreakdown(
-            cleanliness=avgs[0],
-            accuracy=avgs[1],
-            check_in=avgs[2],
-            communication=avgs[3],
-            location=avgs[4],
-            value=avgs[5],
-            distribution={star: dist.get(star, 0) for star in range(5, 0, -1)},
-        )
-
-    host_listing_count, host_review_count = db.execute(
-        select(func.count(), func.coalesce(func.sum(m.Listing.review_count), 0)).where(
-            m.Listing.host_id == listing.host_id, *_visible()
-        )
-    ).one()
-
-    return {
-        **_card(listing, max_photos=None),
-        **{
-            c: getattr(listing, c)
-            for c in ("description", "bathrooms", "cleaning_fee", "min_nights", "status", "version")
-        },
-        "host": listing.host,
-        "host_listing_count": host_listing_count,
-        "host_review_count": host_review_count,
-        "amenities": listing.amenities,
-        "categories": listing.categories,
-        "ratings": ratings,
-    }
+    return listing_detail(db, listing)
 
 
 @router.get("/listings/{listing_id}/reviews", response_model=s.Page[s.Review], tags=["reviews"])
@@ -175,6 +180,12 @@ def list_reviews(
 
 
 # ---------------------------------------------------------------- demo auth
+def _cookie_secure(request: Request, settings: Settings) -> bool:
+    """Secure behind HTTPS (Cloudflare -> gateway forwards X-Forwarded-Proto=https and
+    uvicorn's --proxy-headers applies it), plain-HTTP dev still works."""
+    return settings.auth_cookie_secure or request.url.scheme == "https"
+
+
 @router.get("/auth/demo-users", response_model=list[s.UserPublic], tags=["auth"])
 def demo_users(db: DB):
     """Seeded accounts shown in the 'log in as' picker (auth is mocked)."""
@@ -184,6 +195,7 @@ def demo_users(db: DB):
 @router.post("/auth/demo-login", response_model=s.LoginResponse, tags=["auth"])
 def demo_login(
     body: s.DemoLoginRequest,
+    request: Request,
     response: Response,
     db: DB,
     settings: Annotated[Settings, Depends(get_settings)],
@@ -201,15 +213,23 @@ def demo_login(
         max_age=settings.jwt_ttl_seconds,
         httponly=True,
         samesite="lax",
-        secure=settings.auth_cookie_secure,
+        secure=_cookie_secure(request, settings),
         path="/",
     )
     return {"access_token": token, "user": user}
 
 
 @router.post("/auth/logout", status_code=status.HTTP_204_NO_CONTENT, tags=["auth"])
-def logout(response: Response):
-    response.delete_cookie(COOKIE_NAME, path="/")
+def logout(
+    request: Request, response: Response, settings: Annotated[Settings, Depends(get_settings)]
+):
+    response.delete_cookie(
+        COOKIE_NAME,
+        path="/",
+        httponly=True,
+        samesite="lax",
+        secure=_cookie_secure(request, settings),
+    )
 
 
 @router.get("/auth/session", response_model=s.Session, tags=["auth"])
