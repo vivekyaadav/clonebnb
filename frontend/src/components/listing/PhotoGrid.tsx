@@ -93,7 +93,7 @@ function MobileCarousel({ photos, title, listingId, onOpen }: Props & { onOpen: 
           <button onClick={share} className={round} aria-label="Share">
             <Share size={15} />
           </button>
-          <HeartButton listingId={listingId} photoKey={photos[0]?.object_key} />
+          <HeartButton listingId={listingId} photoKey={photos[0]?.object_key} variant="round" />
         </div>
       </div>
       <span className="absolute bottom-10 right-4 rounded-md bg-black/60 px-2.5 py-0.5 text-xs font-semibold text-white">

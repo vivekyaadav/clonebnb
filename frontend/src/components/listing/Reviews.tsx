@@ -5,6 +5,7 @@ import { CircleCheck, KeyRound, Map as MapIcon, MessageSquare, SprayCan, Star, T
 import { useState } from "react";
 
 import { Avatar } from "@/components/ui/Avatar";
+import { SECONDARY_BUTTON } from "@/components/ui/buttons";
 import { Modal } from "@/components/ui/Modal";
 import { api, type ListingDetail, type Review } from "@/lib/api";
 import { formatRating, monthYear, plural } from "@/lib/format";
@@ -18,9 +19,9 @@ const SUB_RATINGS = [
   { key: "value", label: "Value", Icon: Tag },
 ] as const;
 
-function ReviewItem({ review }: { review: Review }) {
+function ReviewItem({ review, card = false }: { review: Review; card?: boolean }) {
   return (
-    <article>
+    <article className={card ? "w-[85%] shrink-0 snap-start rounded-xl border border-zinc-200 p-5 dark:border-zinc-800" : ""}>
       <div className="flex items-center gap-3">
         <Avatar id={review.author.id} name={review.author.name} size={44} />
         <div>
@@ -33,7 +34,7 @@ function ReviewItem({ review }: { review: Review }) {
           <Star key={i} size={10} className={i < review.rating ? "fill-current" : "fill-zinc-300 stroke-zinc-300 dark:fill-zinc-600 dark:stroke-zinc-600"} />
         ))}
       </p>
-      <p className="mt-2 leading-6">{review.body}</p>
+      <p className={`mt-2 leading-6 ${card ? "line-clamp-5 text-[15px]" : ""}`}>{review.body}</p>
     </article>
   );
 }
@@ -68,7 +69,21 @@ export function Reviews({ listing }: { listing: ListingDetail }) {
         <Star size={18} className="fill-current" /> {formatRating(listing.rating_avg)} · {plural(total, "review")}
       </h2>
 
-      <div className="mt-8 grid grid-cols-2 gap-6 border-b border-zinc-200 pb-10 sm:grid-cols-4 lg:grid-cols-7 lg:gap-0 lg:divide-x lg:divide-zinc-200 dark:border-zinc-800">
+      {/* Phones: sub-ratings as a swipeable strip, reviews as swipeable cards (Airbnb app). */}
+      <div className="-mx-6 mt-6 flex snap-x gap-0 overflow-x-auto scroll-px-6 px-6 pb-2 [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden">
+        {SUB_RATINGS.map(({ key, label, Icon }, i) => (
+          <div key={key} className={`flex w-28 shrink-0 snap-start flex-col justify-between px-4 ${i ? "border-l border-zinc-200 dark:border-zinc-800" : "pl-0"}`}>
+            <p className="text-sm font-semibold">{label}</p>
+            <p className="font-semibold">{r[key].toFixed(1)}</p>
+            <Icon size={24} strokeWidth={1.3} className="mt-4" />
+          </div>
+        ))}
+      </div>
+      <div className="-mx-6 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-6 px-6 [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden">
+        {first.data?.items.map((rev) => <ReviewItem key={rev.id} review={rev} card />)}
+      </div>
+
+      <div className="mt-8 hidden grid-cols-2 gap-6 border-b md:grid border-zinc-200 pb-10 sm:grid-cols-4 lg:grid-cols-7 lg:gap-0 lg:divide-x lg:divide-zinc-200 dark:border-zinc-800">
         <div className="col-span-2 sm:col-span-4 lg:col-span-1 lg:pr-6">
           <p className="mb-2 text-sm font-semibold">Overall rating</p>
           {[5, 4, 3, 2, 1].map((star) => (
@@ -91,11 +106,11 @@ export function Reviews({ listing }: { listing: ListingDetail }) {
         ))}
       </div>
 
-      <div className="mt-10 grid grid-cols-1 gap-x-20 gap-y-10 md:grid-cols-2">
+      <div className="mt-10 hidden grid-cols-1 gap-x-20 gap-y-10 md:grid md:grid-cols-2">
         {first.data?.items.map((rev) => <ReviewItem key={rev.id} review={rev} />)}
       </div>
       {total > 6 && (
-        <button onClick={() => setOpen(true)} className="mt-10 rounded-lg border border-zinc-900 px-6 py-3 font-semibold hover:bg-zinc-50 dark:border-zinc-100 dark:hover:bg-zinc-800">
+        <button onClick={() => setOpen(true)} className={`mt-8 md:mt-10 ${SECONDARY_BUTTON}`}>
           Show all {total} reviews
         </button>
       )}

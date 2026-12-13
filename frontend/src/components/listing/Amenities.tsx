@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { Icon } from "@/components/ui/Icon";
+import { SECONDARY_BUTTON } from "@/components/ui/buttons";
 import { Modal } from "@/components/ui/Modal";
 import type { Amenity } from "@/lib/api";
 
@@ -21,7 +22,7 @@ export function Amenities({ amenities }: { amenities: Amenity[] }) {
         ))}
       </ul>
       {amenities.length > 10 && (
-        <button onClick={() => setOpen(true)} className="mt-8 rounded-lg border border-zinc-900 px-6 py-3 font-semibold hover:bg-zinc-50 dark:border-zinc-100 dark:hover:bg-zinc-800">
+        <button onClick={() => setOpen(true)} className={`mt-8 ${SECONDARY_BUTTON}`}>
           Show all {amenities.length} amenities
         </button>
       )}

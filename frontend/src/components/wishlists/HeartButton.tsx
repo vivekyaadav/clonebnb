@@ -20,7 +20,7 @@ export function HeartButton({
 }: {
   listingId: string;
   photoKey?: string | null;
-  variant?: "card" | "text";
+  variant?: "card" | "text" | "round";
 }) {
   const lists = useWishlists();
   const { removeEverywhere } = useWishlistMutations();
@@ -53,6 +53,15 @@ export function HeartButton({
             strokeWidth={2}
             className={saved ? "fill-brand stroke-white" : "fill-black/50 stroke-white"}
           />
+        </button>
+      ) : variant === "round" ? (
+        <button
+          onClick={onClick}
+          aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
+          aria-pressed={saved}
+          className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-zinc-900 shadow-md active:scale-95"
+        >
+          <Heart size={15} strokeWidth={2.2} className={saved ? "fill-brand stroke-brand" : ""} />
         </button>
       ) : (
         <button

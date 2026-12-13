@@ -8,6 +8,7 @@ import { MobileReserveBar } from "@/components/booking/MobileReserveBar";
 import { ReserveCard } from "@/components/booking/ReserveCard";
 import { useStay } from "@/components/booking/useStay";
 import { Avatar } from "@/components/ui/Avatar";
+import { SECONDARY_BUTTON } from "@/components/ui/buttons";
 import { HeartButton } from "@/components/wishlists/HeartButton";
 import { api, ApiError, type ListingDetail } from "@/lib/api";
 import { formatRating, isGuestFavourite, plural, roomTypeLabel, yearsSince } from "@/lib/format";
@@ -48,13 +49,40 @@ function Highlights({ listing: l }: { listing: ListingDetail }) {
   );
 }
 
+/** "Guest favourite" summary box: badge text, rating with stars, review count. */
+function GuestFavourite({ listing: l }: { listing: ListingDetail }) {
+  return (
+    <a
+      href="#reviews"
+      className="mt-6 grid grid-cols-[1fr_auto_auto] items-center rounded-xl border border-zinc-200 px-4 py-4 text-left md:px-6 dark:border-zinc-800"
+    >
+      <span className="pr-4">
+        <span className="flex items-center gap-1.5 text-[15px] font-semibold leading-5 md:text-base">
+          <Award size={18} strokeWidth={1.8} className="shrink-0" /> Guest favourite
+        </span>
+        <span className="mt-0.5 hidden text-sm text-zinc-500 sm:block dark:text-zinc-400">One of the most loved homes on clonebnb, according to guests</span>
+      </span>
+      <span className="flex flex-col items-center border-l border-zinc-200 px-4 dark:border-zinc-800">
+        <span className="text-lg font-semibold leading-6">{formatRating(l.rating_avg)}</span>
+        <span className="flex gap-px" aria-label={`${formatRating(l.rating_avg)} out of 5`}>
+          {Array.from({ length: 5 }, (_, i) => <Star key={i} size={9} className="fill-current" />)}
+        </span>
+      </span>
+      <span className="flex flex-col items-center border-l border-zinc-200 pl-4 dark:border-zinc-800">
+        <span className="text-lg font-semibold leading-6">{l.review_count}</span>
+        <span className="text-xs underline">Reviews</span>
+      </span>
+    </a>
+  );
+}
+
 function MeetHost({ listing: l }: { listing: ListingDetail }) {
   const years = yearsSince(l.host.host_since);
   return (
     <section className="border-t border-zinc-200 py-12 dark:border-zinc-800">
       <h2 className="mb-6 text-[22px] font-semibold">Meet your host</h2>
       <div className="grid gap-10 md:grid-cols-[minmax(0,380px)_1fr]">
-        <div className="flex items-center gap-8 rounded-3xl p-8 shadow-[0_6px_20px_rgba(0,0,0,0.2)] dark:border dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-none">
+        <div className="flex items-center gap-6 rounded-3xl p-6 shadow-[0_6px_20px_rgba(0,0,0,0.2)] md:gap-8 md:p-8 dark:border dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-none">
           <div className="flex flex-col items-center">
             <Avatar id={l.host.id} name={l.host.name} size={104} />
             <p className="mt-3 text-[26px] font-bold">{l.host.name.split(" ")[0]}</p>
@@ -72,7 +100,7 @@ function MeetHost({ listing: l }: { listing: ListingDetail }) {
           {l.host.bio && <p className="leading-6">{l.host.bio}</p>}
           <p className="mt-6 font-semibold">Host details</p>
           <p className="text-zinc-600 dark:text-zinc-400">Response rate: 100% · Responds within an hour</p>
-          <button className="mt-6 rounded-lg bg-zinc-900 px-6 py-3 font-semibold text-white dark:bg-white dark:text-zinc-900" disabled title="Messaging is coming soon">
+          <button className={`mt-6 ${SECONDARY_BUTTON}`} disabled title="Messaging is coming soon">
             Message host
           </button>
         </div>
@@ -168,25 +196,22 @@ function LoadedListing({ listing: l }: { listing: ListingDetail }) {
 
       {/* Mobile: content is a sheet with a rounded top edge sliding over the carousel. */}
       <div className="relative -mx-6 -mt-6 rounded-t-3xl bg-background px-6 pt-6 md:mx-0 md:mt-0 md:rounded-none md:px-0 md:pt-0">
-        <h1 className="text-[26px] font-semibold leading-8 md:hidden">{l.title}</h1>
+        <h1 className="text-center text-[26px] font-semibold leading-8 md:hidden">{l.title}</h1>
         <div className="mt-6 grid grid-cols-1 gap-12 md:mt-8 lg:grid-cols-[minmax(0,1fr)_372px] lg:gap-24">
           <div>
-            <section className="border-b border-zinc-200 pb-8 dark:border-zinc-800">
-              <h2 className="text-[22px] font-semibold">
+            {/* Phones: centred summary, as in Airbnb's app-style listing page. */}
+            <section className="border-b border-zinc-200 pb-8 text-center md:text-left dark:border-zinc-800">
+              <h2 className="text-base md:text-[22px] md:font-semibold">
                 {roomTypeLabel(l.room_type, l.property_type)} in {l.city}, {l.country}
               </h2>
-              <p className="mt-1">
+              <p className="mt-1 text-sm text-zinc-600 md:text-base md:text-inherit dark:text-zinc-400 md:dark:text-inherit">
                 {plural(l.max_guests, "guest")} · {plural(l.bedrooms, "bedroom")} · {plural(l.beds, "bed")} ·{" "}
                 {plural(l.bathrooms, "bath")}
               </p>
               {isGuestFavourite(l) ? (
-                <div className="mt-6 flex items-center justify-between rounded-xl border border-zinc-200 px-6 py-4 dark:border-zinc-800">
-                  <p className="font-semibold">Guest favourite <span className="block text-sm font-normal text-zinc-500 dark:text-zinc-400">One of the most loved homes on clonebnb</span></p>
-                  <p className="text-center"><span className="block text-lg font-semibold">{formatRating(l.rating_avg)}</span><span className="text-xs">★★★★★</span></p>
-                  <a href="#reviews" className="text-center"><span className="block text-lg font-semibold">{l.review_count}</span><span className="text-xs underline">Reviews</span></a>
-                </div>
+                <GuestFavourite listing={l} />
               ) : (
-                <p className="mt-1 flex items-center gap-1 font-semibold">
+                <p className="mt-2 flex items-center justify-center gap-1 font-semibold md:mt-1 md:justify-start">
                   <Star size={14} className="fill-current" /> {formatRating(l.rating_avg)}
                   {l.review_count > 0 && <> · <a href="#reviews" className="underline">{plural(l.review_count, "review")}</a></>}
                 </p>
