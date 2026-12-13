@@ -18,6 +18,7 @@ x-backend: &backend
     JWT_SECRET: ${JWT_SECRET:?run make env}
     LOG_LEVEL: ${LOG_LEVEL:-INFO}
     KAFKA_BOOTSTRAP: kafka:9092
+    METRICS_PORT: "9000"  # Prometheus /metrics, Docker network only (shared/metrics.py)
   depends_on: &backend-deps
     kafka-init:
       condition: service_completed_successfully
@@ -282,6 +283,61 @@ services:
     ports:
       - "${MAILPIT_UI_PORT:-8025}:8025"
 
+  # ---------------------------------------------------------------- monitoring
+  # Prometheus scrapes the services (:9000), the gateway (:9180) and two exporters;
+  # Grafana shows the provisioned "clonebnb overview" dashboard. Only Grafana is
+  # published (GRAFANA_PORT, on the VM, not through the tunnel).
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9090/-/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  grafana:
+    image: grafana/grafana:13.3.3
+    restart: unless-stopped
+    depends_on: [prometheus]
+    ports:
+      - "${GRAFANA_PORT:-3001}:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?run make env (or add GRAFANA_ADMIN_PASSWORD to .env)}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/clonebnb.json
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  es-exporter:
+    image: prometheuscommunity/elasticsearch-exporter:v1.11.0
+    restart: unless-stopped
+    command: ["--es.uri=http://elasticsearch:9200", "--es.indices"]
+
+  kafka-exporter:
+    image: danielqsj/kafka-exporter:v1.12.0
+    restart: unless-stopped
+    command: ["--kafka.server=kafka:9092"]
+    depends_on:
+      kafka: { condition: service_healthy }
+
   # ---------------------------------------------------------------- public exposure
   cloudflared:
     image: cloudflare/cloudflared:2026.12.0
@@ -323,3 +379,5 @@ volumes:
   es03-data:
   garage-meta:
   garage-data:
+  prometheus-data:
+  grafana-data:

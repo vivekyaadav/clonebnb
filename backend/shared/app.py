@@ -5,11 +5,12 @@ Caddy gateway routes on, so URLs are identical inside and outside the gateway.
 """
 
 from collections.abc import Callable
-from contextlib import AbstractAsyncContextManager
+from contextlib import AbstractAsyncContextManager, asynccontextmanager
 
 from fastapi import FastAPI
 
 from shared.logging import configure_logging
+from shared.metrics import MetricsMiddleware, start_metrics_server
 
 
 def create_app(
@@ -18,15 +19,27 @@ def create_app(
     api_prefix: str,
     log_level: str = "INFO",
     lifespan: Callable[[FastAPI], AbstractAsyncContextManager[None]] | None = None,
+    metrics_port: int = 0,
 ) -> FastAPI:
     configure_logging(service_name, log_level)
+
+    @asynccontextmanager
+    async def with_metrics(app: FastAPI):
+        start_metrics_server(metrics_port)
+        if lifespan is None:
+            yield
+        else:
+            async with lifespan(app):
+                yield
+
     app = FastAPI(
         title=f"clonebnb {service_name}",
         docs_url=f"{api_prefix}/docs",
         openapi_url=f"{api_prefix}/openapi.json",
         redoc_url=None,
-        lifespan=lifespan,
+        lifespan=with_metrics,
     )
+    app.add_middleware(MetricsMiddleware)
 
     @app.get(f"{api_prefix}/healthz", tags=["meta"])
     def healthz() -> dict[str, str]:

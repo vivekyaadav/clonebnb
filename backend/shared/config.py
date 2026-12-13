@@ -18,6 +18,9 @@ class BaseServiceSettings(BaseSettings):
 
     kafka_bootstrap: str = "kafka:9092"
 
+    # Prometheus /metrics port (internal only; 0 = off, e.g. in tests). See shared/metrics.py.
+    metrics_port: int = 0
+
 
 class DatabaseSettings(BaseServiceSettings):
     """Settings for services that own a SQLite database and an outbox."""

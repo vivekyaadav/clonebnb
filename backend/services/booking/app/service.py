@@ -20,6 +20,7 @@ from shared.db import Database, utcnow
 from shared.events import add_outbox_event
 from shared.ids import new_id
 
+from .metrics import LOCK_RETRIES
 from .models import BookedNight, Booking, ListingCalendar, ListingSnapshot, Outbox, Payment
 from .pricing import Price, price_stay
 
@@ -231,6 +232,7 @@ def create_booking(
                         raise _VersionConflict
             return booking, True
         except _VersionConflict:
+            LOCK_RETRIES.inc()
             continue  # someone booked/cancelled this listing since step 1: re-read, retry
         except IntegrityError as exc:
             if "idempotency_key" in str(exc.orig):  # same key raced us; return theirs

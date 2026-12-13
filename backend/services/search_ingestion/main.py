@@ -27,6 +27,7 @@ from shared.config import BaseServiceSettings
 from shared.es import ALIAS, INDEX, ensure_index
 from shared.kafka import KafkaPublisher, Publisher
 from shared.logging import configure_logging
+from shared.metrics import EVENTS_CONSUMED, start_metrics_server
 
 from .indexer import Indexer, TransientError
 
@@ -152,6 +153,7 @@ async def run(settings: Settings) -> None:
                     outcome = await ingestor.process(msg.topic, msg.value)
                     log.info("%s offset %s: %s", msg.topic, msg.offset, outcome)
                     await consumer.commit()
+                    EVENTS_CONSUMED.labels(msg.topic, outcome).inc()
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
@@ -167,6 +169,7 @@ async def run(settings: Settings) -> None:
 def main() -> None:
     settings = Settings()
     configure_logging(settings.service_name, settings.log_level)
+    start_metrics_server(settings.metrics_port)
     asyncio.run(run(settings))
 
 

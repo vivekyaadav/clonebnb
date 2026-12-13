@@ -60,6 +60,7 @@ app = create_app(
     api_prefix=API_PREFIX,
     log_level=settings.log_level,
     lifespan=lifespan,
+    metrics_port=settings.metrics_port,
 )
 app.include_router(router)
 

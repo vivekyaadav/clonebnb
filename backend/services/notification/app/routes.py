@@ -7,6 +7,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from fastapi.responses import StreamingResponse
+from prometheus_client import Gauge
 from pydantic import BaseModel
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
@@ -20,6 +21,8 @@ from .handlers import notification_json
 from .models import Notification
 from .pubsub import Broker
 from .settings import API_PREFIX, Settings, get_settings
+
+SSE_CONNECTIONS = Gauge("clonebnb_sse_connections", "Open notification event streams")
 
 router = APIRouter(prefix=API_PREFIX, tags=["notifications"])
 User = Annotated[CurrentUser, Depends(get_current_user)]
@@ -105,6 +108,7 @@ async def sse_events(
     """SSE wire format: `retry` once, then one `notification` event per message and a
     comment line (`: ping`) when idle, which keeps proxies from closing the stream."""
     queue = broker.subscribe(user_id)
+    SSE_CONNECTIONS.inc()
     try:
         yield "retry: 5000\n\n"
         while True:
@@ -117,6 +121,7 @@ async def sse_events(
                 continue
             yield f"event: notification\ndata: {json.dumps(data)}\n\n"
     finally:
+        SSE_CONNECTIONS.dec()
         broker.unsubscribe(user_id, queue)
 
 

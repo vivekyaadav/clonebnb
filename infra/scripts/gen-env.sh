@@ -9,6 +9,7 @@ sed -e "s/^JWT_SECRET=.*/JWT_SECRET=$(hex 32)/" \
     -e "s/^GARAGE_ADMIN_TOKEN=.*/GARAGE_ADMIN_TOKEN=$(hex 32)/" \
     -e "s/^S3_ACCESS_KEY_ID=.*/S3_ACCESS_KEY_ID=GK$(hex 12)/" \
     -e "s/^S3_SECRET_ACCESS_KEY=.*/S3_SECRET_ACCESS_KEY=$(hex 32)/" \
+    -e "s/^GRAFANA_ADMIN_PASSWORD=.*/GRAFANA_ADMIN_PASSWORD=$(hex 16)/" \
     .env.example > .env
 chmod 600 .env
 echo "wrote .env with generated secrets"

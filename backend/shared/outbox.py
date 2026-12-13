@@ -16,10 +16,11 @@ from collections.abc import Callable
 from typing import Any
 
 import anyio
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 
 from shared.db import Database, utcnow
 from shared.kafka import Publisher
+from shared.metrics import OUTBOX_BACKLOG, OUTBOX_PUBLISHED
 
 log = logging.getLogger(__name__)
 
@@ -59,6 +60,10 @@ class OutboxRelay:
 
     def _fetch_batch(self) -> list[tuple[int, dict[str, Any]]]:
         with self.db.read() as s:
+            # Cheap thanks to the partial index on unpublished rows.
+            OUTBOX_BACKLOG.set(
+                s.scalar(select(func.count()).where(self.model.published_at.is_(None))) or 0
+            )
             rows = s.execute(
                 select(self.model.id, self.model.payload)
                 .where(self.model.published_at.is_(None))
@@ -85,6 +90,7 @@ class OutboxRelay:
         finally:
             if sent:
                 await anyio.to_thread.run_sync(self._mark_published, sent)
+                OUTBOX_PUBLISHED.labels(self.topic).inc(len(sent))
         return len(sent)
 
     async def run_forever(self) -> None:

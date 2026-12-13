@@ -14,6 +14,7 @@ from shared.deps import get_db, get_read_session
 from . import service
 from .auth import get_current_user, require_role
 from .clock import get_today
+from .metrics import BOOKINGS
 from .models import Booking, ListingSnapshot
 from .schemas import Availability, BookingIn, BookingOut, Quote, StayIn, Trips
 from .settings import API_PREFIX
@@ -80,15 +81,21 @@ def create_quote(body: StayIn, db: DB, today: Today):
 
 @router.post("/bookings", response_model=BookingOut, status_code=201, tags=["booking"])
 def create_booking(body: BookingIn, response: Response, db: DB, today: Today, user: User):
-    booking, created = service.create_booking(
-        db,
-        _stay(body),
-        guest_id=user.id,
-        guest_name=user.name,
-        idempotency_key=body.idempotency_key,
-        card_number=body.card_number,
-        today=today,
-    )
+    try:
+        booking, created = service.create_booking(
+            db,
+            _stay(body),
+            guest_id=user.id,
+            guest_name=user.name,
+            idempotency_key=body.idempotency_key,
+            card_number=body.card_number,
+            today=today,
+        )
+    except service.BookingError as exc:
+        outcome = {409: "conflict", 402: "declined"}.get(exc.status_code, "rejected")
+        BOOKINGS.labels(outcome).inc()
+        raise
+    BOOKINGS.labels("confirmed" if created else "replayed").inc()
     if not created:
         response.status_code = status.HTTP_200_OK  # replayed request: same booking
     with db.read() as s:

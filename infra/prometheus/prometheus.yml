@@ -1,0 +1,32 @@
+# Prometheus scrape config. Every target is on the Docker network only; nothing here is
+# published or reachable through the gateway / tunnel.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # FastAPI services and the search-ingestion worker: shared/metrics.py on :9000.
+  # The job name is the service, so metrics need no service label of their own.
+  - job_name: property
+    static_configs: [{ targets: ["property:9000"] }]
+  - job_name: booking
+    static_configs: [{ targets: ["booking:9000"] }]
+  - job_name: search
+    static_configs: [{ targets: ["search:9000"] }]
+  - job_name: search-ingestion
+    static_configs: [{ targets: ["search-ingestion:9000"] }]
+  - job_name: notification
+    static_configs: [{ targets: ["notification:9000"] }]
+
+  # Caddy gateway: request rate / latency / status as seen at the edge.
+  - job_name: gateway
+    static_configs: [{ targets: ["gateway:9180"] }]
+
+  # Infrastructure exporters.
+  - job_name: elasticsearch
+    static_configs: [{ targets: ["es-exporter:9114"] }]
+  - job_name: kafka
+    static_configs: [{ targets: ["kafka-exporter:9308"] }]
+
+  - job_name: prometheus
+    static_configs: [{ targets: ["localhost:9090"] }]

@@ -24,6 +24,7 @@ from sqlalchemy.orm import Session
 
 from shared.db import Database
 from shared.kafka import KafkaPublisher, Publisher
+from shared.metrics import EVENTS_CONSUMED
 
 log = logging.getLogger(__name__)
 
@@ -112,8 +113,9 @@ class EventConsumer:
                 log.info("consuming %s as %s", ",".join(self.topics), self.group_id)
                 backoff = 1.0
                 async for msg in consumer:
-                    await self.process(msg.topic, msg.value)
+                    outcome = await self.process(msg.topic, msg.value)
                     await consumer.commit()
+                    EVENTS_CONSUMED.labels(msg.topic, outcome).inc()
             except asyncio.CancelledError:
                 raise
             except Exception as exc:

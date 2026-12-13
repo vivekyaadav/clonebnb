@@ -7,7 +7,8 @@ A full-stack Airbnb-style stay booking platform, built for an SDE Fullstack assi
 - **Live:** https://clonebnb.viveklabs.in
 - **Repo:** https://github.com/vivekyaadav/clonebnb
 
-Log in from the user menu (top right). Auth is mocked, so you pick any seeded guest or host.
+Log in from the user menu (top right): **Continue with Google**, or pick any seeded guest or
+host as a demo account.
 To try a failed payment, use a card number ending in `0002`; any other number is accepted.
 
 ## Features
@@ -32,6 +33,11 @@ To try a failed payment, use a card number ending in `0002`; any other number is
   with direct-to-storage photo upload.
 - **Notifications:** a live bell and toasts (Server-Sent Events) plus mock email (Mailpit)
   for bookings, cancellations and reviews.
+- **Sign in with Google** (OAuth 2.0 authorization code + PKCE, OpenID Connect) next to the
+  demo accounts. A new Google account becomes a guest.
+- **Monitoring:** Prometheus metrics from every service, the gateway, Kafka and
+  Elasticsearch, with a provisioned Grafana dashboard (traffic, latency, errors, booking
+  outcomes and lock retries, outbox backlog, consumer lag, cluster health).
 - **Look and feel:** dark mode (follows the system, or toggle it), responsive layouts for
   desktop, tablet and phone with a bottom tab bar, and "Coming soon" pages for messages and
   identity verification.
@@ -46,6 +52,7 @@ To try a failed payment, use a card number ending in `0002`; any other number is
 | Messaging | Kafka 4.4 (KRaft, single broker), transactional outbox |
 | Media | Garage v2.6 (S3-compatible, private bucket), imgproxy v4, Cloudflare CDN |
 | Edge / ops | Caddy 2.11 gateway, Cloudflare Tunnel, Mailpit, Docker Compose |
+| Monitoring | Prometheus 3.17, Grafana 13.3, elasticsearch-exporter, kafka-exporter, prometheus-client |
 
 Every dependency and image is pinned to an exact version (ADR 0005).
 
@@ -86,6 +93,8 @@ decision records in [docs/adr/](docs/adr/):
 | [0006](docs/adr/0006-images-garage-imgproxy.md) | Images: Garage, imgproxy, CDN, uploads |
 | [0007](docs/adr/0007-booking-optimistic-locking.md) | Booking with optimistic locking |
 | [0008](docs/adr/0008-search-index-and-ingestion.md) | Search index and ingestion |
+| [0009](docs/adr/0009-google-sign-in.md) | Sign in with Google |
+| [0010](docs/adr/0010-observability.md) | Metrics and dashboards (Prometheus, Grafana) |
 
 ### Booking algorithm (no double booking)
 
@@ -135,7 +144,7 @@ OpenAPI docs are at `/api/property/docs`, `/api/booking/docs`, `/api/search/docs
 
 | Service | Main endpoints |
 |---|---|
-| property | `GET /auth/demo-users`, `POST /auth/demo-login`, `GET /auth/me` · `GET /categories`, `/amenities`, `/listings`, `/listings/{id}`, `/listings/{id}/reviews` · host: `GET/POST /host/listings`, `GET/PUT/DELETE /host/listings/{id}` (PUT needs `version`; a stale one gives 409), `POST /uploads/presign` · `GET /reviews/pending`, `POST /reviews` · `GET/POST /wishlists`, `GET/PATCH/DELETE /wishlists/{id}`, `PUT/DELETE /wishlists/{id}/items/{listing_id}` |
+| property | `GET /auth/providers`, `GET /auth/google/start`, `GET /auth/google/callback`, `GET /auth/demo-users`, `POST /auth/demo-login`, `GET /auth/me` · `GET /categories`, `/amenities`, `/listings`, `/listings/{id}`, `/listings/{id}/reviews` · host: `GET/POST /host/listings`, `GET/PUT/DELETE /host/listings/{id}` (PUT needs `version`; a stale one gives 409), `POST /uploads/presign` · `GET /reviews/pending`, `POST /reviews` · `GET/POST /wishlists`, `GET/PATCH/DELETE /wishlists/{id}`, `PUT/DELETE /wishlists/{id}/items/{listing_id}` |
 | booking | `GET /listings/{id}/availability`, `POST /quotes`, `POST /bookings` (idempotent; 409 on conflict; 402 on a declined card), `GET /bookings/{id}`, `POST /bookings/{id}/cancel`, `GET /trips`, `GET /host/bookings` |
 | search | `GET /listings?q&check_in&check_out&guests&min_price&max_price&property_type&room_type&amenities&category&bedrooms&beds&bathrooms&superhost&bbox&sort&cursor&limit` → `{items, next_cursor, total}` · `GET /price-histogram` |
 | notifications | `GET /` (paged, with `unread_count`), `POST /{id}/read`, `POST /read-all`, `GET /stream` (SSE) |
@@ -154,8 +163,8 @@ open http://localhost:8080
 
 | Command | What it does |
 |---|---|
-| `make up` | Start the `dev` profile (single-node Elasticsearch); about 3 GB RAM |
-| `make up PROFILE=full` | Same, with a 3-node Elasticsearch cluster (512 MB heap each, 1 primary + 2 replicas); about 4 GB RAM |
+| `make up` | Start the `dev` profile (single-node Elasticsearch); about 3.5 GB RAM (monitoring included) |
+| `make up PROFILE=full` | Same, with a 3-node Elasticsearch cluster (512 MB heap each, 1 primary + 2 replicas); about 4.5 GB RAM |
 | `make up FRONTEND=dev` | `next dev` with hot reload instead of the production build |
 | `make seed` | Seed every service's database (each service seeds only its own) |
 | `make test` | Backend lint (ruff) + pytest, including Kafka integration; frontend ESLint + TypeScript |
@@ -165,6 +174,8 @@ open http://localhost:8080
 | `make help` | List all commands |
 
 - Mailpit (mock email inbox): http://localhost:8025
+- Grafana: http://localhost:3001 (user `admin`, password `GRAFANA_ADMIN_PASSWORD` in
+  `.env`). Prometheus and every `/metrics` endpoint stay inside the Docker network.
 - If you open the dev frontend from another machine, set `DEV_HOST=<vm-ip>` in `.env`.
 - The Elasticsearch integration tests run when `ELASTICSEARCH_URL` points at a live
   cluster (see the header of `services/search/tests/test_integration_es.py`).
@@ -178,8 +189,9 @@ session cookies are `HttpOnly; Secure; SameSite=Lax`.
 
 ## Assumptions and simplifications
 
-- **Auth is mocked** (ADR 0004). Demo login issues a signed JWT in an HttpOnly cookie with
-  guest or host roles; there are no passwords or sign-up.
+- **Auth:** Google sign-in (ADR 0009) or a demo account (ADR 0004). Both issue the same
+  signed JWT in an HttpOnly cookie with guest or host roles; there are no passwords. Google
+  sign-in is enabled only when `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` are set.
 - **Payments are mocked.** Any card is accepted except one ending in `0002` (declined,
   402). Only the last four digits are stored.
 - **Bookings are instant** (instant-book). No host approval step, so `pending` is never
@@ -208,6 +220,6 @@ backend/shared/           JWT auth, SQLite/SQLAlchemy setup, event envelope, out
 backend/services/         property, booking, search, search_ingestion, notification (each: app/, migrations/, tests/)
 backend/seed/             demo data generator; each service seeds only its own DB
 backend/scripts/          concurrency_demo.py
-infra/                    docker-compose.yml, Caddyfile, Garage, cloudflared, helper scripts
+infra/                    docker-compose.yml, Caddyfile, Garage, cloudflared, Prometheus, Grafana, helper scripts
 docs/                     architecture.md, erd.md, api.md, adr/, CREDITS.md
 ```

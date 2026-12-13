@@ -3,6 +3,8 @@
 {
 	admin off
 	auto_https off
+	# Prometheus HTTP metrics for every server (scraped from :9180 below).
+	metrics
 	servers {
 		# Trust X-Forwarded-* from cloudflared / the docker network, so backends see the
 		# public scheme (https) and host. Used for Secure cookies and presigned upload URLs.
@@ -53,4 +55,10 @@
 	handle {
 		reverse_proxy frontend:3000
 	}
+}
+
+# Prometheus scrape endpoint. Port 9180 is neither published nor routed by the tunnel,
+# so it is reachable only from inside the Docker network.
+:9180 {
+	metrics /metrics
 }
