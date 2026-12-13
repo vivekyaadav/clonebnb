@@ -122,6 +122,17 @@ export function filtersToQuery(f: SearchFilters): string {
   return p.toString();
 }
 
+/**
+ * India's bounding box. A search with nothing filled in ("Anywhere") becomes a map search
+ * over the whole country, so the search button always opens the results page (list +
+ * map), as Airbnb's does, instead of falling back to the home page.
+ */
+export const ANYWHERE_BBOX = "68.0000,6.0000,98.0000,37.0000";
+
+export function orAnywhere(f: SearchFilters): SearchFilters {
+  return isSearch(f) ? f : { ...f, bbox: ANYWHERE_BBOX };
+}
+
 export const totalGuests = (f: Pick<SearchFilters, "adults" | "children">) => f.adults + f.children;
 
 /** Anything beyond a bare category means "use the search service" (the plain feed handles categories). */

@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { Modal } from "@/components/ui/Modal";
 import { shortDate } from "@/lib/dates";
+import { orAnywhere } from "@/lib/search-api";
 
 import { draftFrom } from "./ExpandedSearch";
 import { datesLabel, guestsLabel } from "./labels";
@@ -16,7 +17,7 @@ type Step = "where" | "when" | "who";
 /** Mobile: "Where to?" pill that opens a full-screen, step-by-step search.
  *  `home` = the home page's single-line "Start your search" pill. */
 export function MobileSearch({ home = false }: { home?: boolean }) {
-  const { filters, update } = useSearchFilters();
+  const { filters, apply } = useSearchFilters();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<Step>("where");
   const [draft, setDraft] = useState<SearchDraft>(() => draftFrom(filters));
@@ -29,7 +30,7 @@ export function MobileSearch({ home = false }: { home?: boolean }) {
   };
   const search = () => {
     setOpen(false);
-    update({ ...draft, q: draft.q.trim() || null, bbox: null });
+    apply(orAnywhere({ ...filters, ...draft, q: draft.q.trim() || null, bbox: null }));
   };
   const summary = [datesLabel(filters) ?? "Any week", guestsLabel(filters) ?? "Add guests"].join(" · ");
 

@@ -6,6 +6,7 @@ import { Suspense, useState } from "react";
 import { ExpandedSearch, draftFrom, type Segment } from "@/components/search/ExpandedSearch";
 import { datesLabel, guestsLabel } from "@/components/search/labels";
 import { useSearchFilters } from "@/components/search/useSearchFilters";
+import { orAnywhere } from "@/lib/search-api";
 import { HouseArt } from "@/components/ui/Illustrations";
 
 type Labels = { where: string | null; dates: string | null; guests: string | null };
@@ -35,7 +36,7 @@ function Pill({ labels, onOpen }: { labels: Labels; onOpen?: (s: Segment) => voi
 }
 
 function LivePill() {
-  const { filters, update } = useSearchFilters();
+  const { filters, apply } = useSearchFilters();
   const [open, setOpen] = useState<Segment | null>(null);
   return (
     <>
@@ -48,7 +49,7 @@ function LivePill() {
           onSearch={(d) => {
             setOpen(null);
             // New destination/dates: drop the old map viewport.
-            update({ ...d, q: d.q.trim() || null, bbox: null });
+            apply(orAnywhere({ ...filters, ...d, q: d.q.trim() || null, bbox: null }));
           }}
         />
       )}
