@@ -53,6 +53,7 @@ garage-init: ## (Re)run the idempotent Garage bucket/key bootstrap
 
 seed: ## Seed demo data; each service seeds only its own database
 	$(DC) exec -T property python -m seed property
+	$(DC) exec -T property python -m seed offerings
 	$(DC) exec -T booking python -m seed booking
 	$(DC) exec -T booking python -m seed booking-extras
 

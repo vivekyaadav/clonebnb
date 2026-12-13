@@ -23,6 +23,8 @@ def test_migrations_create_schema(tmp_path):
         "users",
         "listings",
         "listing_photos",
+        "offerings",
+        "offering_photos",
         "amenities",
         "listing_amenities",
         "categories",

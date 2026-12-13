@@ -119,3 +119,24 @@ class LoginResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     user: UserPublic
+
+
+class OfferingCard(ORM):
+    id: str
+    kind: str  # experience | service
+    title: str
+    category: str
+    city: str
+    state: str
+    price: int  # paise per price_unit
+    price_unit: str  # guest | group | session
+    duration_minutes: int
+    rating_avg: float | None
+    review_count: int
+    photos: list[Photo]
+
+
+class OfferingDetail(OfferingCard):
+    description: str
+    max_guests: int
+    host: HostDetail

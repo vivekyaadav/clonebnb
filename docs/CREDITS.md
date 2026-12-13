@@ -1,7 +1,8 @@
 # Photo credits
 
-All 213 seed photos: StockSnap.io via Openverse (api.openverse.org). License: CC0 1.0 — no attribution required; credits kept anyway.
-Generated from `backend/seed/photos.json` by `python -m seed.tools.write_credits`.
+All 291 seed photos: StockSnap.io via Openverse (api.openverse.org). License: CC0 1.0 — no attribution required; credits kept anyway.
+Generated from `backend/seed/photos.json` and `backend/seed/offering_photos.json`
+by `python -m seed.tools.write_credits`.
 
 | # | Title | Creator | Source image URL | Source page | License |
 |---|---|---|---|---|---|
@@ -218,3 +219,81 @@ Generated from `backend/seed/photos.json` by `python -m seed.tools.write_credits
 | 211 | Simple Home | Burst | https://cdn.stocksnap.io/img-thumbs/960w/UQOXY4POK8.jpg | https://stocksnap.io/photo/simple-home-UQOXY4POK8 | CC0 |
 | 212 | Bathroom Sink | Dan Watson | https://cdn.stocksnap.io/img-thumbs/960w/D3901L7G93.jpg | https://stocksnap.io/photo/bathroom-sink-D3901L7G93 | CC0 |
 | 213 | Bath Soap | Healthy Living | https://cdn.stocksnap.io/img-thumbs/960w/BAP2TUBT3D.jpg | https://stocksnap.io/photo/bath-soap-BAP2TUBT3D | CC0 |
+| 214 | Street Food | Toa Heftiba | https://cdn.stocksnap.io/img-thumbs/960w/34QDSDEHXG.jpg | https://stocksnap.io/photo/street-food-34QDSDEHXG | CC0 |
+| 215 | Food Eat | Lisa Davies | https://cdn.stocksnap.io/img-thumbs/960w/RXWC2PDCQQ.jpg | https://stocksnap.io/photo/food-eat-RXWC2PDCQQ | CC0 |
+| 216 | People Men | Snufkin | https://cdn.stocksnap.io/img-thumbs/960w/AFVPRDIFKL.jpg | https://stocksnap.io/photo/people-men-AFVPRDIFKL | CC0 |
+| 217 | Street Shop | Matt Moloney | https://cdn.stocksnap.io/img-thumbs/960w/DMUXYJKMA9.jpg | https://stocksnap.io/photo/street-shop-DMUXYJKMA9 | CC0 |
+| 218 | Chair Table | Matt Moloney | https://cdn.stocksnap.io/img-thumbs/960w/GSKELZUDCD.jpg | https://stocksnap.io/photo/chair-table-GSKELZUDCD | CC0 |
+| 219 | Spice Jar | Candace McDaniel | https://cdn.stocksnap.io/img-thumbs/960w/MZJ54E9D0E.jpg | https://stocksnap.io/photo/spice-jar-MZJ54E9D0E | CC0 |
+| 220 | Temple Water | zhangkaiyv | https://cdn.stocksnap.io/img-thumbs/960w/W8QRNUHIXB.jpg | https://stocksnap.io/photo/temple-water-W8QRNUHIXB | CC0 |
+| 221 | Gates People | Travel Coffee Book | https://cdn.stocksnap.io/img-thumbs/960w/878B8CD47B.jpg | https://stocksnap.io/photo/gates-people-878B8CD47B | CC0 |
+| 222 | Architecture Buildings | Donald Tong | https://cdn.stocksnap.io/img-thumbs/960w/99KQ3JCV8X.jpg | https://stocksnap.io/photo/architecture-buildings-99KQ3JCV8X | CC0 |
+| 223 | Architecture Building | Sorasak | https://cdn.stocksnap.io/img-thumbs/960w/AQ9PBVW6L6.jpg | https://stocksnap.io/photo/architecture-building-AQ9PBVW6L6 | CC0 |
+| 224 | Architecture Building | Christian Joudrey | https://cdn.stocksnap.io/img-thumbs/960w/XC9ZDQR45S.jpg | https://stocksnap.io/photo/architecture-building-XC9ZDQR45S | CC0 |
+| 225 | Architecture Building | J%F8rgen%20H%E5land | https://cdn.stocksnap.io/img-thumbs/960w/IEPOO6G0CX.jpg | https://stocksnap.io/photo/architecture-building-IEPOO6G0CX | CC0 |
+| 226 | Architecture Building | Sergei Gussev | https://cdn.stocksnap.io/img-thumbs/960w/DO54WMU8K3.jpg | https://stocksnap.io/photo/architecture-building-DO54WMU8K3 | CC0 |
+| 227 | Palace Ruin | Jakub%20Juszy%u0144ski | https://cdn.stocksnap.io/img-thumbs/960w/DL8VN5KQP3.jpg | https://stocksnap.io/photo/palace-ruin-DL8VN5KQP3 | CC0 |
+| 228 | Hiking Trekking | Will Langenberg | https://cdn.stocksnap.io/img-thumbs/960w/K29UC45CG8.jpg | https://stocksnap.io/photo/hiking-trekking-K29UC45CG8 | CC0 |
+| 229 | Sky Clouds | Samuel Zeller | https://cdn.stocksnap.io/img-thumbs/960w/8D4A1945C1.jpg | https://stocksnap.io/photo/sky-clouds-8D4A1945C1 | CC0 |
+| 230 | Mountains Cliffs | Jay Mantri | https://cdn.stocksnap.io/img-thumbs/960w/E544644D29.jpg | https://stocksnap.io/photo/mountains-cliffs-E544644D29 | CC0 |
+| 231 | Summer Sun | eberhard grossgasteiger | https://cdn.stocksnap.io/img-thumbs/960w/Q7M49RXBQR.jpg | https://stocksnap.io/photo/summer-sun-Q7M49RXBQR | CC0 |
+| 232 | Landscape Mountains | Markus Spiske | https://cdn.stocksnap.io/img-thumbs/960w/B55A84FE19.jpg | https://stocksnap.io/photo/landscape-mountains-B55A84FE19 | CC0 |
+| 233 | Green Grass | Aleksandra Boguslawska | https://cdn.stocksnap.io/img-thumbs/960w/89CD67A255.jpg | https://stocksnap.io/photo/green-grass-89CD67A255 | CC0 |
+| 234 | Dolomites Hiker | Ales Krivec | https://cdn.stocksnap.io/img-thumbs/960w/TIKDJWH7CU.jpg | https://stocksnap.io/photo/dolomites-hiker-TIKDJWH7CU | CC0 |
+| 235 | Sky Clouds | Topich | https://cdn.stocksnap.io/img-thumbs/960w/75356B83E6.jpg | https://stocksnap.io/photo/sky-clouds-75356B83E6 | CC0 |
+| 236 | Taichee Yoga | Patrick Hendry | https://cdn.stocksnap.io/img-thumbs/960w/D8SW90PLFX.jpg | https://stocksnap.io/photo/taichee-yoga-D8SW90PLFX | CC0 |
+| 237 | Woman Yoga | Bruce Mars | https://cdn.stocksnap.io/img-thumbs/960w/NK0FIGBQJM.jpg | https://stocksnap.io/photo/woman-yoga-NK0FIGBQJM | CC0 |
+| 238 | Yoga Pose | Aral Tasher | https://cdn.stocksnap.io/img-thumbs/960w/PDCKFINKM5.jpg | https://stocksnap.io/photo/yoga-pose-PDCKFINKM5 | CC0 |
+| 239 | Woman Yoga | Burst | https://cdn.stocksnap.io/img-thumbs/960w/ZM6UUXW2SB.jpg | https://stocksnap.io/photo/woman-yoga-ZM6UUXW2SB | CC0 |
+| 240 | Yoga Fitness | Matthew Kane | https://cdn.stocksnap.io/img-thumbs/960w/TQTOTOJOMV.jpg | https://stocksnap.io/photo/yoga-fitness-TQTOTOJOMV | CC0 |
+| 241 | Yoga Fitness | Dominik%20Wycis%u0142o | https://cdn.stocksnap.io/img-thumbs/960w/4S23GF9HGW.jpg | https://stocksnap.io/photo/yoga-fitness-4S23GF9HGW | CC0 |
+| 242 | Woman Yoga | Burst | https://cdn.stocksnap.io/img-thumbs/960w/ZRTVKONAVU.jpg | https://stocksnap.io/photo/woman-yoga-ZRTVKONAVU | CC0 |
+| 243 | Yoga Woman | Burst | https://cdn.stocksnap.io/img-thumbs/960w/W23EUNXBCG.jpg | https://stocksnap.io/photo/yoga-woman-W23EUNXBCG | CC0 |
+| 244 | Ceramics Pottery | Barn Images | https://cdn.stocksnap.io/img-thumbs/960w/SWDR6XR7YS.jpg | https://stocksnap.io/photo/ceramics-pottery-SWDR6XR7YS | CC0 |
+| 245 | Crafts Hobby | Quino Al | https://cdn.stocksnap.io/img-thumbs/960w/UO4VC2M9HP.jpg | https://stocksnap.io/photo/crafts-hobby-UO4VC2M9HP | CC0 |
+| 246 | Art Craft | Linh Pham | https://cdn.stocksnap.io/img-thumbs/960w/FRRB2WV88A.jpg | https://stocksnap.io/photo/art-craft-FRRB2WV88A | CC0 |
+| 247 | Art Clay | Quino Al | https://cdn.stocksnap.io/img-thumbs/960w/5AGZX1ZSDQ.jpg | https://stocksnap.io/photo/art-clay-5AGZX1ZSDQ | CC0 |
+| 248 | People Hand | yugixel | https://cdn.stocksnap.io/img-thumbs/960w/YCQ48YHIVO.jpg | https://stocksnap.io/photo/people-hand-YCQ48YHIVO | CC0 |
+| 249 | Paint Art | Steve Johnson | https://cdn.stocksnap.io/img-thumbs/960w/N6NQZ8SPZN.jpg | https://stocksnap.io/photo/paint-art-N6NQZ8SPZN | CC0 |
+| 250 | Paint Art | Roman Kraft | https://cdn.stocksnap.io/img-thumbs/960w/LS7125EPYY.jpg | https://stocksnap.io/photo/paint-art-LS7125EPYY | CC0 |
+| 251 | Paint Art | Afta Putta Gunawan | https://cdn.stocksnap.io/img-thumbs/960w/KPPV8E6SZY.jpg | https://stocksnap.io/photo/paint-art-KPPV8E6SZY | CC0 |
+| 252 | Chef Cook | Fabrizio Magoni | https://cdn.stocksnap.io/img-thumbs/960w/J2W0D3CO2L.jpg | https://stocksnap.io/photo/chef-cook-J2W0D3CO2L | CC0 |
+| 253 | Restaurant Kitchen | Michael Browning | https://cdn.stocksnap.io/img-thumbs/960w/0HCMIT272C.jpg | https://stocksnap.io/photo/restaurant-kitchen-0HCMIT272C | CC0 |
+| 254 | Pasta Flour | Jorge Zapata | https://cdn.stocksnap.io/img-thumbs/960w/I4MIIMHZ5M.jpg | https://stocksnap.io/photo/pasta-flour-I4MIIMHZ5M | CC0 |
+| 255 | Fryingpan Food | Patryk Dziejma | https://cdn.stocksnap.io/img-thumbs/960w/DFZV36VZW4.jpg | https://stocksnap.io/photo/fryingpan-food-DFZV36VZW4 | CC0 |
+| 256 | Greenonion Vegetables | Bruna Rico | https://cdn.stocksnap.io/img-thumbs/960w/8I2W1W6OMX.jpg | https://stocksnap.io/photo/greenonion-vegetables-8I2W1W6OMX | CC0 |
+| 257 | Food Cook | Timur Saglambilek | https://cdn.stocksnap.io/img-thumbs/960w/1CB40GCIFG.jpg | https://stocksnap.io/photo/food-cook-1CB40GCIFG | CC0 |
+| 258 | Baking Cooking | Maciej Szlachta | https://cdn.stocksnap.io/img-thumbs/960w/UQFSNYXB9C.jpg | https://stocksnap.io/photo/baking-cooking-UQFSNYXB9C | CC0 |
+| 259 | Sausages Barbecue | The Digital Marketing Collaboration | https://cdn.stocksnap.io/img-thumbs/960w/NJ5IKKFZ55.jpg | https://stocksnap.io/photo/sausages-barbecue-NJ5IKKFZ55 | CC0 |
+| 260 | Photographer Camera | Leeroy | https://cdn.stocksnap.io/img-thumbs/960w/LWKE5NGA77.jpg | https://stocksnap.io/photo/photographer-camera-LWKE5NGA77 | CC0 |
+| 261 | Photographer Camera | Burst | https://cdn.stocksnap.io/img-thumbs/960w/L0D9N4OE1F.jpg | https://stocksnap.io/photo/photographer-camera-L0D9N4OE1F | CC0 |
+| 262 | Girl Woman | Benjamin Combs | https://cdn.stocksnap.io/img-thumbs/960w/TNK87N7464.jpg | https://stocksnap.io/photo/girl-woman-TNK87N7464 | CC0 |
+| 263 | Camera Lens | Andrew E Weber | https://cdn.stocksnap.io/img-thumbs/960w/W7RWLHPKX4.jpg | https://stocksnap.io/photo/camera-lens-W7RWLHPKX4 | CC0 |
+| 264 | Camera Girl | Elliott Chau | https://cdn.stocksnap.io/img-thumbs/960w/WJL4RY6N6Z.jpg | https://stocksnap.io/photo/camera-girl-WJL4RY6N6Z | CC0 |
+| 265 | Iphone Photo | Jordan McQueen | https://cdn.stocksnap.io/img-thumbs/960w/MV6LQH2624.jpg | https://stocksnap.io/photo/iphone-photo-MV6LQH2624 | CC0 |
+| 266 | Iphone Camera | Redd Angelo | https://cdn.stocksnap.io/img-thumbs/960w/SKARIB36ET.jpg | https://stocksnap.io/photo/iphone-camera-SKARIB36ET | CC0 |
+| 267 | Selfie Iphone | Kaique Rocha | https://cdn.stocksnap.io/img-thumbs/960w/B98U3TIFDJ.jpg | https://stocksnap.io/photo/selfie-iphone-B98U3TIFDJ | CC0 |
+| 268 | Woman Massage | Authentic Stock | https://cdn.stocksnap.io/img-thumbs/960w/VH22RVC5UT.jpg | https://stocksnap.io/photo/woman-massage-VH22RVC5UT | CC0 |
+| 269 | Woman Massage | Authentic Stock | https://cdn.stocksnap.io/img-thumbs/960w/XVEZDYZASS.jpg | https://stocksnap.io/photo/woman-massage-XVEZDYZASS | CC0 |
+| 270 | Woman Massage | Authentic Stock | https://cdn.stocksnap.io/img-thumbs/960w/ZTASYNHMPV.jpg | https://stocksnap.io/photo/woman-massage-ZTASYNHMPV | CC0 |
+| 271 | Woman Massage | Authentic Stock | https://cdn.stocksnap.io/img-thumbs/960w/I6JSEMNOBS.jpg | https://stocksnap.io/photo/woman-massage-I6JSEMNOBS | CC0 |
+| 272 | Woman Massage | Authentic Stock | https://cdn.stocksnap.io/img-thumbs/960w/U2PRCV7BEQ.jpg | https://stocksnap.io/photo/woman-massage-U2PRCV7BEQ | CC0 |
+| 273 | Woman Massage | Authentic Stock | https://cdn.stocksnap.io/img-thumbs/960w/ZRYMMTHIUP.jpg | https://stocksnap.io/photo/woman-massage-ZRYMMTHIUP | CC0 |
+| 274 | Woman Massage | Authentic Stock | https://cdn.stocksnap.io/img-thumbs/960w/6GEXW8YLKF.jpg | https://stocksnap.io/photo/woman-massage-6GEXW8YLKF | CC0 |
+| 275 | Woman Massage | Authentic Stock | https://cdn.stocksnap.io/img-thumbs/960w/NTQWZSB6SC.jpg | https://stocksnap.io/photo/woman-massage-NTQWZSB6SC | CC0 |
+| 276 | Makeup Brush | Pawel Kadysz | https://cdn.stocksnap.io/img-thumbs/960w/IJSBS0EFPO.jpg | https://stocksnap.io/photo/makeup-brush-IJSBS0EFPO | CC0 |
+| 277 | Beauty Makeup | Alexandre Vanier | https://cdn.stocksnap.io/img-thumbs/960w/34MSYVUYS0.jpg | https://stocksnap.io/photo/beauty-makeup-34MSYVUYS0 | CC0 |
+| 278 | Makeup Brush | Freestocks.org | https://cdn.stocksnap.io/img-thumbs/960w/EXKVSL1OHJ.jpg | https://stocksnap.io/photo/makeup-brush-EXKVSL1OHJ | CC0 |
+| 279 | Makeup Brush | Freestocks.org | https://cdn.stocksnap.io/img-thumbs/960w/PZ0Z7K0JRR.jpg | https://stocksnap.io/photo/makeup-brush-PZ0Z7K0JRR | CC0 |
+| 280 | Makeup Brush | Freestocks.org | https://cdn.stocksnap.io/img-thumbs/960w/XBOJA1K0LN.jpg | https://stocksnap.io/photo/makeup-brush-XBOJA1K0LN | CC0 |
+| 281 | Makeup Brush | Freestocks.org | https://cdn.stocksnap.io/img-thumbs/960w/EE2H5SKEPA.jpg | https://stocksnap.io/photo/makeup-brush-EE2H5SKEPA | CC0 |
+| 282 | Makeup Brush | Studio 7042 | https://cdn.stocksnap.io/img-thumbs/960w/K00RNBNJGC.jpg | https://stocksnap.io/photo/makeup-brush-K00RNBNJGC | CC0 |
+| 283 | Makeup People | Freestocks.org | https://cdn.stocksnap.io/img-thumbs/960w/G40JKFC5I5.jpg | https://stocksnap.io/photo/makeup-people-G40JKFC5I5 | CC0 |
+| 284 | Girl Woman | Scott Webb | https://cdn.stocksnap.io/img-thumbs/960w/ZFIQC5CZRP.jpg | https://stocksnap.io/photo/girl-woman-ZFIQC5CZRP | CC0 |
+| 285 | Gym Interior | Humphrey Muleba | https://cdn.stocksnap.io/img-thumbs/960w/LNCLN1NE6K.jpg | https://stocksnap.io/photo/gym-interior-LNCLN1NE6K | CC0 |
+| 286 | Woman Sneakers | Burst | https://cdn.stocksnap.io/img-thumbs/960w/7SOVYEAFVL.jpg | https://stocksnap.io/photo/woman-sneakers-7SOVYEAFVL | CC0 |
+| 287 | Sneakers Weights | Kristin Hardwick | https://cdn.stocksnap.io/img-thumbs/960w/DAVLOF8C3R.jpg | https://stocksnap.io/photo/sneakers-weights-DAVLOF8C3R | CC0 |
+| 288 | Male Fitness | Direct Media | https://cdn.stocksnap.io/img-thumbs/960w/XLGET53CAN.jpg | https://stocksnap.io/photo/male-fitness-XLGET53CAN | CC0 |
+| 289 | Fitness Weights | Kristin Hardwick | https://cdn.stocksnap.io/img-thumbs/960w/CYK8OIFEIE.jpg | https://stocksnap.io/photo/fitness-weights-CYK8OIFEIE | CC0 |
+| 290 | People Girl | Matheus Ferrero | https://cdn.stocksnap.io/img-thumbs/960w/F5K7EFVE4Y.jpg | https://stocksnap.io/photo/people-girl-F5K7EFVE4Y | CC0 |
+| 291 | Fitness Male | Direct Media | https://cdn.stocksnap.io/img-thumbs/960w/46YBDQQ43I.jpg | https://stocksnap.io/photo/fitness-male-46YBDQQ43I | CC0 |

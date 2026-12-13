@@ -19,3 +19,4 @@ known-first-party = ["shared", "services", "seed"]
 
 [tool.ruff.lint.per-file-ignores]
 "seed/catalog.py" = ["E501"]  # prose data (titles, descriptions) reads better unwrapped
+"seed/offerings.py" = ["E501"]  # same: experience/service copy

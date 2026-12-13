@@ -14,8 +14,12 @@ To try a failed payment, use a card number ending in `0002`; any other number is
 ## Features
 
 - **Home:** Airbnb's current layout. Homes / Experiences / Services tabs and a large
-  Where / Check in / Check out / Who bar that collapses into the compact pill on scroll.
-  Below are destination rows ("Popular homes in Maharashtra ›") that scroll sideways.
+  Where / When / Who bar (a white card slides to the active part) that collapses into the
+  compact pill on scroll. Below are destination rows ("Popular homes in Maharashtra ›")
+  that scroll sideways.
+- **Experiences and services:** 24 experiences and 16 services across India, with a
+  category bar that starts with "All" (rows per category) and a detail page each. This is
+  a browse-only catalogue; only homes can be booked (ADR 0011).
 - **Explore and search:** category row, sticky search pill that expands into where / dates
   (two-month range picker) / guests, and a filters modal (price histogram + range,
   type of place, rooms and beds, amenities, superhost). Listing cards have a swipeable photo
@@ -124,7 +128,8 @@ Full ERD with every column: [docs/erd.md](docs/erd.md) (Mermaid). In short:
 - **properties.db:** `users`, `listings` (with `version` for edit conflicts and a soft
   delete), `listing_photos`, `amenities` / `listing_amenities`,
   `categories` / `listing_categories`, `reviews` (one per stay, six sub-ratings),
-  `review_eligibility`, `wishlists` / `wishlist_items`, `outbox`, `processed_events`.
+  `review_eligibility`, `wishlists` / `wishlist_items`, `offerings` / `offering_photos`
+  (experiences and services, a browse-only catalogue), `outbox`, `processed_events`.
 - **bookings.db:** `listing_snapshot` (replica), `listing_calendar` (the optimistic-lock
   row), `bookings` (price frozen at booking time; status
   pending | confirmed | cancelled | completed), `booked_nights` (PK `(listing_id, night)`,

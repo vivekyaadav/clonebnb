@@ -2,7 +2,7 @@
 
 import { ArrowRight, ChevronLeft, ChevronRight, Star } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
 import { PhotoCarousel } from "@/components/explore/PhotoCarousel";
 import { HeartButton } from "@/components/wishlists/HeartButton";
@@ -18,17 +18,36 @@ const TRACK =
 
 /** One "Popular homes in …  →" row: title links to the full search, arrows page the row. */
 export function ListingRow({
-  title,
-  subtitle,
-  href,
   listings,
   priority,
+  ...row
 }: {
   title: string;
   subtitle?: string;
   href: string;
   listings: ListingCard[];
   priority?: boolean;
+}) {
+  return (
+    <CardRow {...row}>
+      {listings.map((l, i) => (
+        <RowCard key={l.id} listing={l} priority={priority && i < 4} />
+      ))}
+    </CardRow>
+  );
+}
+
+/** The row shell shared by homes, experiences and services: linked title, arrows, scrolling track. */
+export function CardRow({
+  title,
+  subtitle,
+  href,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  href: string;
+  children: ReactNode;
 }) {
   const track = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
@@ -72,16 +91,14 @@ export function ListingRow({
         onScroll={measure}
         className={`${TRACK} -mx-6 snap-x snap-mandatory scroll-px-6 overflow-x-auto px-6 [scrollbar-width:none] md:mx-0 md:scroll-px-0 md:px-0 [&::-webkit-scrollbar]:hidden`}
       >
-        {listings.map((l, i) => (
-          <RowCard key={l.id} listing={l} priority={priority && i < 4} />
-        ))}
+        {children}
       </div>
     </section>
   );
 }
 
 /** Airbnb's short rating: 5.0, 4.9, 4.92. */
-function formatRating(r: number) {
+export function formatRating(r: number) {
   return r >= 4.995 ? "5.0" : r.toFixed(2).replace(/0$/, "");
 }
 

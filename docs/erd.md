@@ -24,6 +24,8 @@ erDiagram
   listings ||--o{ reviews : receives
   wishlists ||--o{ wishlist_items : contains
   listings ||--o{ wishlist_items : ""
+  users ||--o{ offerings : hosts
+  offerings ||--o{ offering_photos : has
 
   users {
     string id PK
@@ -124,6 +126,31 @@ erDiagram
     string wishlist_id PK,FK
     string listing_id PK,FK
     datetime added_at
+  }
+  offerings {
+    string id PK
+    string kind "experience | service"
+    string host_id FK
+    string title
+    string category
+    text description
+    string city
+    string state
+    int price "paise per price_unit"
+    string price_unit "guest | group | session"
+    int duration_minutes
+    int max_guests
+    float rating_avg
+    int review_count
+    datetime created_at
+  }
+  offering_photos {
+    string id PK
+    string offering_id FK
+    string object_key
+    int width
+    int height
+    int position "UQ(offering_id, position)"
   }
 ```
 

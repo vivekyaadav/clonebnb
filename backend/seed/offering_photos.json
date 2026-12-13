@@ -1,0 +1,1020 @@
+{
+ "source": "StockSnap.io via Openverse (api.openverse.org)",
+ "license": "CC0 1.0 — no attribution required; credits kept anyway",
+ "photos": [
+  {
+   "key": "seed/offerings/22aa1ff7-39b6-4f42-9dab-00ffd6a00cf5.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/34QDSDEHXG.jpg",
+   "groups": [
+    "exp:food"
+   ],
+   "title": "Street Food",
+   "creator": "Toa Heftiba",
+   "landing": "https://stocksnap.io/photo/street-food-34QDSDEHXG",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/53c7a65a-677f-4937-954d-4cb519542960.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/RXWC2PDCQQ.jpg",
+   "groups": [
+    "exp:food"
+   ],
+   "title": "Food Eat",
+   "creator": "Lisa Davies",
+   "landing": "https://stocksnap.io/photo/food-eat-RXWC2PDCQQ",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/f2689e70-1f3a-492c-8f5d-7511070a92b0.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/AFVPRDIFKL.jpg",
+   "groups": [
+    "exp:food"
+   ],
+   "title": "People Men",
+   "creator": "Snufkin",
+   "landing": "https://stocksnap.io/photo/people-men-AFVPRDIFKL",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/4d0cc857-d232-4295-a8c3-443fdcf2ef7f.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/DMUXYJKMA9.jpg",
+   "groups": [
+    "exp:food"
+   ],
+   "title": "Street Shop",
+   "creator": "Matt Moloney",
+   "landing": "https://stocksnap.io/photo/street-shop-DMUXYJKMA9",
+   "license": "cc0",
+   "width": 960,
+   "height": 629
+  },
+  {
+   "key": "seed/offerings/b953e9ec-a3f0-4fd8-bbec-e91c50810861.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/GSKELZUDCD.jpg",
+   "groups": [
+    "exp:food"
+   ],
+   "title": "Chair Table",
+   "creator": "Matt Moloney",
+   "landing": "https://stocksnap.io/photo/chair-table-GSKELZUDCD",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/08561107-fde9-41f1-a197-156e449d1e01.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/MZJ54E9D0E.jpg",
+   "groups": [
+    "exp:food"
+   ],
+   "title": "Spice Jar",
+   "creator": "Candace McDaniel",
+   "landing": "https://stocksnap.io/photo/spice-jar-MZJ54E9D0E",
+   "license": "cc0",
+   "width": 960,
+   "height": 777
+  },
+  {
+   "key": "seed/offerings/6971efbb-6728-407e-85c6-90a2c4c49356.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/W8QRNUHIXB.jpg",
+   "groups": [
+    "exp:heritage"
+   ],
+   "title": "Temple Water",
+   "creator": "zhangkaiyv",
+   "landing": "https://stocksnap.io/photo/temple-water-W8QRNUHIXB",
+   "license": "cc0",
+   "width": 960,
+   "height": 349
+  },
+  {
+   "key": "seed/offerings/c4708297-fdc3-4d61-a9d9-5d6e9ae3a6a5.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/878B8CD47B.jpg",
+   "groups": [
+    "exp:heritage"
+   ],
+   "title": "Gates People",
+   "creator": "Travel Coffee Book",
+   "landing": "https://stocksnap.io/photo/gates-people-878B8CD47B",
+   "license": "cc0",
+   "width": 960,
+   "height": 638
+  },
+  {
+   "key": "seed/offerings/b2250f72-b3c0-4745-9c98-9706c7ea06b8.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/99KQ3JCV8X.jpg",
+   "groups": [
+    "exp:heritage"
+   ],
+   "title": "Architecture Buildings",
+   "creator": "Donald Tong",
+   "landing": "https://stocksnap.io/photo/architecture-buildings-99KQ3JCV8X",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/75ec05cf-d278-45e7-8daf-d453189ebf0e.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/AQ9PBVW6L6.jpg",
+   "groups": [
+    "exp:heritage"
+   ],
+   "title": "Architecture Building",
+   "creator": "Sorasak",
+   "landing": "https://stocksnap.io/photo/architecture-building-AQ9PBVW6L6",
+   "license": "cc0",
+   "width": 960,
+   "height": 641
+  },
+  {
+   "key": "seed/offerings/0dcf0ca5-11ee-4307-8a4a-69e9a25886c7.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/XC9ZDQR45S.jpg",
+   "groups": [
+    "exp:heritage"
+   ],
+   "title": "Architecture Building",
+   "creator": "Christian Joudrey",
+   "landing": "https://stocksnap.io/photo/architecture-building-XC9ZDQR45S",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/aa92277e-79c3-4d51-8f3c-39833104df97.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/IEPOO6G0CX.jpg",
+   "groups": [
+    "exp:heritage"
+   ],
+   "title": "Architecture Building",
+   "creator": "J%F8rgen%20H%E5land",
+   "landing": "https://stocksnap.io/photo/architecture-building-IEPOO6G0CX",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/82c50c8b-9a14-47bb-b103-c7d87df23c11.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/DO54WMU8K3.jpg",
+   "groups": [
+    "exp:heritage"
+   ],
+   "title": "Architecture Building",
+   "creator": "Sergei Gussev",
+   "landing": "https://stocksnap.io/photo/architecture-building-DO54WMU8K3",
+   "license": "cc0",
+   "width": 960,
+   "height": 720
+  },
+  {
+   "key": "seed/offerings/3c54c044-912e-4542-9631-817782dc85f4.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/DL8VN5KQP3.jpg",
+   "groups": [
+    "exp:heritage"
+   ],
+   "title": "Palace Ruin",
+   "creator": "Jakub%20Juszy%u0144ski",
+   "landing": "https://stocksnap.io/photo/palace-ruin-DL8VN5KQP3",
+   "license": "cc0",
+   "width": 960,
+   "height": 720
+  },
+  {
+   "key": "seed/offerings/c10c9cdb-a23b-4fb2-a916-a09ee1a2d1c0.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/K29UC45CG8.jpg",
+   "groups": [
+    "exp:outdoors"
+   ],
+   "title": "Hiking Trekking",
+   "creator": "Will Langenberg",
+   "landing": "https://stocksnap.io/photo/hiking-trekking-K29UC45CG8",
+   "license": "cc0",
+   "width": 960,
+   "height": 636
+  },
+  {
+   "key": "seed/offerings/9bfb4fbf-53d6-47b0-92be-cdc264cbd51d.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/8D4A1945C1.jpg",
+   "groups": [
+    "exp:outdoors"
+   ],
+   "title": "Sky Clouds",
+   "creator": "Samuel Zeller",
+   "landing": "https://stocksnap.io/photo/sky-clouds-8D4A1945C1",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/f71735da-ea17-4350-a1db-9d2b0c319a3b.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/E544644D29.jpg",
+   "groups": [
+    "exp:outdoors"
+   ],
+   "title": "Mountains Cliffs",
+   "creator": "Jay Mantri",
+   "landing": "https://stocksnap.io/photo/mountains-cliffs-E544644D29",
+   "license": "cc0",
+   "width": 960,
+   "height": 540
+  },
+  {
+   "key": "seed/offerings/fe37e920-b702-45ec-b862-4b24aa9e1dd3.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/Q7M49RXBQR.jpg",
+   "groups": [
+    "exp:outdoors"
+   ],
+   "title": "Summer Sun",
+   "creator": "eberhard grossgasteiger",
+   "landing": "https://stocksnap.io/photo/summer-sun-Q7M49RXBQR",
+   "license": "cc0",
+   "width": 960,
+   "height": 631
+  },
+  {
+   "key": "seed/offerings/6b965e71-fb3a-41b0-8ba8-eab7027b72dc.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/B55A84FE19.jpg",
+   "groups": [
+    "exp:outdoors"
+   ],
+   "title": "Landscape Mountains",
+   "creator": "Markus Spiske",
+   "landing": "https://stocksnap.io/photo/landscape-mountains-B55A84FE19",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/0eef2919-ef01-4d9e-94f9-ee44a9dde639.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/89CD67A255.jpg",
+   "groups": [
+    "exp:outdoors"
+   ],
+   "title": "Green Grass",
+   "creator": "Aleksandra Boguslawska",
+   "landing": "https://stocksnap.io/photo/green-grass-89CD67A255",
+   "license": "cc0",
+   "width": 960,
+   "height": 638
+  },
+  {
+   "key": "seed/offerings/871bdd3d-886d-4a51-aa0f-fc6e324c8b21.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/TIKDJWH7CU.jpg",
+   "groups": [
+    "exp:outdoors"
+   ],
+   "title": "Dolomites Hiker",
+   "creator": "Ales Krivec",
+   "landing": "https://stocksnap.io/photo/dolomites-hiker-TIKDJWH7CU",
+   "license": "cc0",
+   "width": 960,
+   "height": 610
+  },
+  {
+   "key": "seed/offerings/2615d5c7-afa2-4130-9a64-344f2ca15a10.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/75356B83E6.jpg",
+   "groups": [
+    "exp:outdoors"
+   ],
+   "title": "Sky Clouds",
+   "creator": "Topich",
+   "landing": "https://stocksnap.io/photo/sky-clouds-75356B83E6",
+   "license": "cc0",
+   "width": 960,
+   "height": 540
+  },
+  {
+   "key": "seed/offerings/c2f0982b-5b32-4eeb-b380-507f0c1cfa20.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/D8SW90PLFX.jpg",
+   "groups": [
+    "exp:wellness"
+   ],
+   "title": "Taichee Yoga",
+   "creator": "Patrick Hendry",
+   "landing": "https://stocksnap.io/photo/taichee-yoga-D8SW90PLFX",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/5fd4e916-2e53-4bb1-a0d9-0e79903e4268.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/NK0FIGBQJM.jpg",
+   "groups": [
+    "exp:wellness"
+   ],
+   "title": "Woman Yoga",
+   "creator": "Bruce Mars",
+   "landing": "https://stocksnap.io/photo/woman-yoga-NK0FIGBQJM",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/a4328131-e220-4104-b734-56d5a5edb5f8.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/PDCKFINKM5.jpg",
+   "groups": [
+    "exp:wellness"
+   ],
+   "title": "Yoga Pose",
+   "creator": "Aral Tasher",
+   "landing": "https://stocksnap.io/photo/yoga-pose-PDCKFINKM5",
+   "license": "cc0",
+   "width": 960,
+   "height": 641
+  },
+  {
+   "key": "seed/offerings/68e66258-992b-45e1-b86b-10adb3ac52da.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/ZM6UUXW2SB.jpg",
+   "groups": [
+    "exp:wellness"
+   ],
+   "title": "Woman Yoga",
+   "creator": "Burst",
+   "landing": "https://stocksnap.io/photo/woman-yoga-ZM6UUXW2SB",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/bef9e49e-7635-4b6e-b103-82fa809e196e.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/TQTOTOJOMV.jpg",
+   "groups": [
+    "exp:wellness"
+   ],
+   "title": "Yoga Fitness",
+   "creator": "Matthew Kane",
+   "landing": "https://stocksnap.io/photo/yoga-fitness-TQTOTOJOMV",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/3c033959-1821-4fac-8216-04fb4f6bf75f.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/4S23GF9HGW.jpg",
+   "groups": [
+    "exp:wellness"
+   ],
+   "title": "Yoga Fitness",
+   "creator": "Dominik%20Wycis%u0142o",
+   "landing": "https://stocksnap.io/photo/yoga-fitness-4S23GF9HGW",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/b6ed98ab-6c32-4cc6-9b32-180becec0c8b.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/ZRTVKONAVU.jpg",
+   "groups": [
+    "exp:wellness"
+   ],
+   "title": "Woman Yoga",
+   "creator": "Burst",
+   "landing": "https://stocksnap.io/photo/woman-yoga-ZRTVKONAVU",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/126d6729-71c2-4ad8-823f-cd77f9fb3a09.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/W23EUNXBCG.jpg",
+   "groups": [
+    "exp:wellness"
+   ],
+   "title": "Yoga Woman",
+   "creator": "Burst",
+   "landing": "https://stocksnap.io/photo/yoga-woman-W23EUNXBCG",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/9b85f4f2-259b-4373-9243-310043bddfc9.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/SWDR6XR7YS.jpg",
+   "groups": [
+    "exp:art"
+   ],
+   "title": "Ceramics Pottery",
+   "creator": "Barn Images",
+   "landing": "https://stocksnap.io/photo/ceramics-pottery-SWDR6XR7YS",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/5af743d5-6438-46fa-8328-ca0092e728b0.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/UO4VC2M9HP.jpg",
+   "groups": [
+    "exp:art"
+   ],
+   "title": "Crafts Hobby",
+   "creator": "Quino Al",
+   "landing": "https://stocksnap.io/photo/crafts-hobby-UO4VC2M9HP",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/8fa6b253-a056-4911-819d-822774b7dce5.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/FRRB2WV88A.jpg",
+   "groups": [
+    "exp:art"
+   ],
+   "title": "Art Craft",
+   "creator": "Linh Pham",
+   "landing": "https://stocksnap.io/photo/art-craft-FRRB2WV88A",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/bfaa5515-117a-430c-ba9e-fc696d9bc0db.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/5AGZX1ZSDQ.jpg",
+   "groups": [
+    "exp:art"
+   ],
+   "title": "Art Clay",
+   "creator": "Quino Al",
+   "landing": "https://stocksnap.io/photo/art-clay-5AGZX1ZSDQ",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/0f85caae-65db-495a-9864-610e9dff1408.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/YCQ48YHIVO.jpg",
+   "groups": [
+    "exp:art"
+   ],
+   "title": "People Hand",
+   "creator": "yugixel",
+   "landing": "https://stocksnap.io/photo/people-hand-YCQ48YHIVO",
+   "license": "cc0",
+   "width": 960,
+   "height": 539
+  },
+  {
+   "key": "seed/offerings/e5012e1f-d18c-4a4c-9b8b-03fe75f91b29.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/N6NQZ8SPZN.jpg",
+   "groups": [
+    "exp:art"
+   ],
+   "title": "Paint Art",
+   "creator": "Steve Johnson",
+   "landing": "https://stocksnap.io/photo/paint-art-N6NQZ8SPZN",
+   "license": "cc0",
+   "width": 960,
+   "height": 656
+  },
+  {
+   "key": "seed/offerings/663b3a22-7be5-4a9d-b666-93c8404a2f0e.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/LS7125EPYY.jpg",
+   "groups": [
+    "exp:art"
+   ],
+   "title": "Paint Art",
+   "creator": "Roman Kraft",
+   "landing": "https://stocksnap.io/photo/paint-art-LS7125EPYY",
+   "license": "cc0",
+   "width": 960,
+   "height": 641
+  },
+  {
+   "key": "seed/offerings/ab5d0932-b646-4549-926b-61591724f723.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/KPPV8E6SZY.jpg",
+   "groups": [
+    "exp:art"
+   ],
+   "title": "Paint Art",
+   "creator": "Afta Putta Gunawan",
+   "landing": "https://stocksnap.io/photo/paint-art-KPPV8E6SZY",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/4c81c213-3864-49c1-a42c-1447bf3dda9f.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/J2W0D3CO2L.jpg",
+   "groups": [
+    "svc:chef"
+   ],
+   "title": "Chef Cook",
+   "creator": "Fabrizio Magoni",
+   "landing": "https://stocksnap.io/photo/chef-cook-J2W0D3CO2L",
+   "license": "cc0",
+   "width": 960,
+   "height": 563
+  },
+  {
+   "key": "seed/offerings/ff771d44-c530-46da-bde9-147724bb53fd.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/0HCMIT272C.jpg",
+   "groups": [
+    "svc:chef"
+   ],
+   "title": "Restaurant Kitchen",
+   "creator": "Michael Browning",
+   "landing": "https://stocksnap.io/photo/restaurant-kitchen-0HCMIT272C",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/c83fdcce-e7ce-429b-bad8-251d5f27c59b.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/I4MIIMHZ5M.jpg",
+   "groups": [
+    "svc:chef"
+   ],
+   "title": "Pasta Flour",
+   "creator": "Jorge Zapata",
+   "landing": "https://stocksnap.io/photo/pasta-flour-I4MIIMHZ5M",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/c8f25772-7524-433f-9831-4a9542c97825.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/DFZV36VZW4.jpg",
+   "groups": [
+    "svc:chef"
+   ],
+   "title": "Fryingpan Food",
+   "creator": "Patryk Dziejma",
+   "landing": "https://stocksnap.io/photo/fryingpan-food-DFZV36VZW4",
+   "license": "cc0",
+   "width": 960,
+   "height": 641
+  },
+  {
+   "key": "seed/offerings/4ecd44bc-27ab-4b73-839f-3a3e7f313205.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/8I2W1W6OMX.jpg",
+   "groups": [
+    "svc:chef"
+   ],
+   "title": "Greenonion Vegetables",
+   "creator": "Bruna Rico",
+   "landing": "https://stocksnap.io/photo/greenonion-vegetables-8I2W1W6OMX",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/57bd9504-75b0-40d2-932f-4097d3d0b126.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/1CB40GCIFG.jpg",
+   "groups": [
+    "svc:chef"
+   ],
+   "title": "Food Cook",
+   "creator": "Timur Saglambilek",
+   "landing": "https://stocksnap.io/photo/food-cook-1CB40GCIFG",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/b88807d8-2088-4d07-b489-2f788e96a949.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/UQFSNYXB9C.jpg",
+   "groups": [
+    "svc:chef"
+   ],
+   "title": "Baking Cooking",
+   "creator": "Maciej Szlachta",
+   "landing": "https://stocksnap.io/photo/baking-cooking-UQFSNYXB9C",
+   "license": "cc0",
+   "width": 960,
+   "height": 686
+  },
+  {
+   "key": "seed/offerings/fad98991-902f-4d8b-9aed-5758160e0a38.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/NJ5IKKFZ55.jpg",
+   "groups": [
+    "svc:chef"
+   ],
+   "title": "Sausages Barbecue",
+   "creator": "The Digital Marketing Collaboration",
+   "landing": "https://stocksnap.io/photo/sausages-barbecue-NJ5IKKFZ55",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/d58b1785-831f-49dd-9ee4-761a517f6fe7.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/LWKE5NGA77.jpg",
+   "groups": [
+    "svc:photo"
+   ],
+   "title": "Photographer Camera",
+   "creator": "Leeroy",
+   "landing": "https://stocksnap.io/photo/photographer-camera-LWKE5NGA77",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/457cf8ab-be54-4ca4-b58b-31f4091b3601.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/L0D9N4OE1F.jpg",
+   "groups": [
+    "svc:photo"
+   ],
+   "title": "Photographer Camera",
+   "creator": "Burst",
+   "landing": "https://stocksnap.io/photo/photographer-camera-L0D9N4OE1F",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/005669e7-7618-476e-87b3-222bfc39c1d1.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/TNK87N7464.jpg",
+   "groups": [
+    "svc:photo"
+   ],
+   "title": "Girl Woman",
+   "creator": "Benjamin Combs",
+   "landing": "https://stocksnap.io/photo/girl-woman-TNK87N7464",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/98c11927-a4e7-4a32-92a9-ab71b992b4df.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/W7RWLHPKX4.jpg",
+   "groups": [
+    "svc:photo"
+   ],
+   "title": "Camera Lens",
+   "creator": "Andrew E Weber",
+   "landing": "https://stocksnap.io/photo/camera-lens-W7RWLHPKX4",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/3d5c2ac7-0670-4320-9274-e8d08d876de5.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/WJL4RY6N6Z.jpg",
+   "groups": [
+    "svc:photo"
+   ],
+   "title": "Camera Girl",
+   "creator": "Elliott Chau",
+   "landing": "https://stocksnap.io/photo/camera-girl-WJL4RY6N6Z",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/22fc4003-7cae-4de5-870a-976a0eb8340a.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/MV6LQH2624.jpg",
+   "groups": [
+    "svc:photo"
+   ],
+   "title": "Iphone Photo",
+   "creator": "Jordan McQueen",
+   "landing": "https://stocksnap.io/photo/iphone-photo-MV6LQH2624",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/28c001c6-1378-4fa8-8334-2803cb943c3c.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/SKARIB36ET.jpg",
+   "groups": [
+    "svc:photo"
+   ],
+   "title": "Iphone Camera",
+   "creator": "Redd Angelo",
+   "landing": "https://stocksnap.io/photo/iphone-camera-SKARIB36ET",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/16259f84-0559-4560-99eb-1c5b5b439240.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/B98U3TIFDJ.jpg",
+   "groups": [
+    "svc:photo"
+   ],
+   "title": "Selfie Iphone",
+   "creator": "Kaique Rocha",
+   "landing": "https://stocksnap.io/photo/selfie-iphone-B98U3TIFDJ",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/edff9d5d-cbc5-49d5-a5ae-f55cb8b55671.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/VH22RVC5UT.jpg",
+   "groups": [
+    "svc:massage"
+   ],
+   "title": "Woman Massage",
+   "creator": "Authentic Stock",
+   "landing": "https://stocksnap.io/photo/woman-massage-VH22RVC5UT",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/40a3665e-45ae-4b95-8cd2-b1a98e4aadc1.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/XVEZDYZASS.jpg",
+   "groups": [
+    "svc:massage"
+   ],
+   "title": "Woman Massage",
+   "creator": "Authentic Stock",
+   "landing": "https://stocksnap.io/photo/woman-massage-XVEZDYZASS",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/07db91f7-f389-4e69-8a18-1a538241d7f9.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/ZTASYNHMPV.jpg",
+   "groups": [
+    "svc:massage"
+   ],
+   "title": "Woman Massage",
+   "creator": "Authentic Stock",
+   "landing": "https://stocksnap.io/photo/woman-massage-ZTASYNHMPV",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/bc35983a-46f8-44a5-beec-726c38cdc311.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/I6JSEMNOBS.jpg",
+   "groups": [
+    "svc:massage"
+   ],
+   "title": "Woman Massage",
+   "creator": "Authentic Stock",
+   "landing": "https://stocksnap.io/photo/woman-massage-I6JSEMNOBS",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/32795d95-b85c-40fb-8192-13abeb623324.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/U2PRCV7BEQ.jpg",
+   "groups": [
+    "svc:massage"
+   ],
+   "title": "Woman Massage",
+   "creator": "Authentic Stock",
+   "landing": "https://stocksnap.io/photo/woman-massage-U2PRCV7BEQ",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/f174e295-02bd-46f9-b9b1-a051a12f739f.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/ZRYMMTHIUP.jpg",
+   "groups": [
+    "svc:massage"
+   ],
+   "title": "Woman Massage",
+   "creator": "Authentic Stock",
+   "landing": "https://stocksnap.io/photo/woman-massage-ZRYMMTHIUP",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/1724cc62-9000-4942-9dee-cc59e949470b.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/6GEXW8YLKF.jpg",
+   "groups": [
+    "svc:massage"
+   ],
+   "title": "Woman Massage",
+   "creator": "Authentic Stock",
+   "landing": "https://stocksnap.io/photo/woman-massage-6GEXW8YLKF",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/2fd67d1c-5be7-4fe8-8021-36f7bf14637c.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/NTQWZSB6SC.jpg",
+   "groups": [
+    "svc:massage"
+   ],
+   "title": "Woman Massage",
+   "creator": "Authentic Stock",
+   "landing": "https://stocksnap.io/photo/woman-massage-NTQWZSB6SC",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/b75a553f-40e0-4dcc-860f-f0330dcd88d6.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/IJSBS0EFPO.jpg",
+   "groups": [
+    "svc:beauty"
+   ],
+   "title": "Makeup Brush",
+   "creator": "Pawel Kadysz",
+   "landing": "https://stocksnap.io/photo/makeup-brush-IJSBS0EFPO",
+   "license": "cc0",
+   "width": 960,
+   "height": 720
+  },
+  {
+   "key": "seed/offerings/bb244151-355a-495b-a3c9-2abb0eb05103.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/34MSYVUYS0.jpg",
+   "groups": [
+    "svc:beauty"
+   ],
+   "title": "Beauty Makeup",
+   "creator": "Alexandre Vanier",
+   "landing": "https://stocksnap.io/photo/beauty-makeup-34MSYVUYS0",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/ce971dd3-20d4-4915-b183-76ebaa946004.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/EXKVSL1OHJ.jpg",
+   "groups": [
+    "svc:beauty"
+   ],
+   "title": "Makeup Brush",
+   "creator": "Freestocks.org",
+   "landing": "https://stocksnap.io/photo/makeup-brush-EXKVSL1OHJ",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/39e7d082-1d41-4226-bc44-aa34dc6ed6b6.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/PZ0Z7K0JRR.jpg",
+   "groups": [
+    "svc:beauty"
+   ],
+   "title": "Makeup Brush",
+   "creator": "Freestocks.org",
+   "landing": "https://stocksnap.io/photo/makeup-brush-PZ0Z7K0JRR",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/a9715004-7601-4a54-8584-69a2b5fd52a4.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/XBOJA1K0LN.jpg",
+   "groups": [
+    "svc:beauty"
+   ],
+   "title": "Makeup Brush",
+   "creator": "Freestocks.org",
+   "landing": "https://stocksnap.io/photo/makeup-brush-XBOJA1K0LN",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/bc5685cb-2ad9-47df-a489-d5798e47d95e.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/EE2H5SKEPA.jpg",
+   "groups": [
+    "svc:beauty"
+   ],
+   "title": "Makeup Brush",
+   "creator": "Freestocks.org",
+   "landing": "https://stocksnap.io/photo/makeup-brush-EE2H5SKEPA",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/062e481c-8e85-4219-9d7b-a6ea3ec45435.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/K00RNBNJGC.jpg",
+   "groups": [
+    "svc:beauty"
+   ],
+   "title": "Makeup Brush",
+   "creator": "Studio 7042",
+   "landing": "https://stocksnap.io/photo/makeup-brush-K00RNBNJGC",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/91fde680-7a01-4c83-848b-6440e5318ef8.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/G40JKFC5I5.jpg",
+   "groups": [
+    "svc:beauty"
+   ],
+   "title": "Makeup People",
+   "creator": "Freestocks.org",
+   "landing": "https://stocksnap.io/photo/makeup-people-G40JKFC5I5",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/81471031-0862-4b68-a028-0631b190c4a9.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/ZFIQC5CZRP.jpg",
+   "groups": [
+    "svc:fitness"
+   ],
+   "title": "Girl Woman",
+   "creator": "Scott Webb",
+   "landing": "https://stocksnap.io/photo/girl-woman-ZFIQC5CZRP",
+   "license": "cc0",
+   "width": 960,
+   "height": 637
+  },
+  {
+   "key": "seed/offerings/9a028872-4dbc-4b28-bfb8-ed9218892d5d.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/LNCLN1NE6K.jpg",
+   "groups": [
+    "svc:fitness"
+   ],
+   "title": "Gym Interior",
+   "creator": "Humphrey Muleba",
+   "landing": "https://stocksnap.io/photo/gym-interior-LNCLN1NE6K",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/b5d1b46e-f229-41a6-8d1c-475fe0b53826.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/7SOVYEAFVL.jpg",
+   "groups": [
+    "svc:fitness"
+   ],
+   "title": "Woman Sneakers",
+   "creator": "Burst",
+   "landing": "https://stocksnap.io/photo/woman-sneakers-7SOVYEAFVL",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/13f9e935-7f4c-44b7-9e16-a2513dbaea28.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/DAVLOF8C3R.jpg",
+   "groups": [
+    "svc:fitness"
+   ],
+   "title": "Sneakers Weights",
+   "creator": "Kristin Hardwick",
+   "landing": "https://stocksnap.io/photo/sneakers-weights-DAVLOF8C3R",
+   "license": "cc0",
+   "width": 960,
+   "height": 522
+  },
+  {
+   "key": "seed/offerings/116d0e28-40f7-46d2-979f-18e3c8599991.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/XLGET53CAN.jpg",
+   "groups": [
+    "svc:fitness"
+   ],
+   "title": "Male Fitness",
+   "creator": "Direct Media",
+   "landing": "https://stocksnap.io/photo/male-fitness-XLGET53CAN",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/5b65bc1c-eaec-4894-a7d8-54dff07f5723.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/CYK8OIFEIE.jpg",
+   "groups": [
+    "svc:fitness"
+   ],
+   "title": "Fitness Weights",
+   "creator": "Kristin Hardwick",
+   "landing": "https://stocksnap.io/photo/fitness-weights-CYK8OIFEIE",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/7ae25f7d-7258-49dc-895e-3eaf7a57c2b1.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/F5K7EFVE4Y.jpg",
+   "groups": [
+    "svc:fitness"
+   ],
+   "title": "People Girl",
+   "creator": "Matheus Ferrero",
+   "landing": "https://stocksnap.io/photo/people-girl-F5K7EFVE4Y",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/offerings/3a81eb74-d5ba-40f2-9aba-1c8a8bafbd60.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/46YBDQQ43I.jpg",
+   "groups": [
+    "svc:fitness"
+   ],
+   "title": "Fitness Male",
+   "creator": "Direct Media",
+   "landing": "https://stocksnap.io/photo/fitness-male-46YBDQQ43I",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  }
+ ]
+}

@@ -10,7 +10,7 @@ from shared.app import create_app, database_lifespan
 from shared.consumer import EventConsumer
 from shared.outbox import key_by_aggregate
 
-from . import google_auth, host_routes, reviews, uploads, wishlists
+from . import google_auth, host_routes, offerings, reviews, uploads, wishlists
 from .booking_events import apply_booking_event
 from .models import Outbox, ProcessedEvent
 from .routes import router
@@ -59,6 +59,7 @@ app.include_router(uploads.router)
 app.include_router(reviews.router)
 app.include_router(wishlists.router)
 app.include_router(google_auth.router)
+app.include_router(offerings.router)
 
 
 @app.exception_handler(RequestValidationError)

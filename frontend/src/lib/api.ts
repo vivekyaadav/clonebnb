@@ -69,6 +69,24 @@ export type Review = {
   author: UserPublic;
 };
 
+/** An experience or a service (read-only catalogue; prices in paise per price_unit). */
+export type OfferingKind = "experience" | "service";
+export type Offering = {
+  id: string;
+  kind: OfferingKind;
+  title: string;
+  category: string;
+  city: string;
+  state: string;
+  price: number;
+  price_unit: "guest" | "group" | "session";
+  duration_minutes: number;
+  rating_avg: number | null;
+  review_count: number;
+  photos: Photo[];
+};
+export type OfferingDetail = Offering & { description: string; max_guests: number; host: Host };
+
 export type Page<T> = { items: T[]; next_cursor: string | null };
 
 // ---------------------------------------------------------------- booking service
@@ -190,6 +208,8 @@ export const api = {
   listings: (params: { category?: string | null; cursor?: string | null; limit?: number }) =>
     request<Page<ListingCard>>(`/property/listings${qs(params)}`),
   listing: (id: string) => request<ListingDetail>(`/property/listings/${id}`),
+  offerings: (kind: OfferingKind) => request<Offering[]>(`/property/offerings${qs({ kind })}`),
+  offering: (id: string) => request<OfferingDetail>(`/property/offerings/${id}`),
   reviews: (id: string, cursor?: string | null, limit = 10) =>
     request<Page<Review>>(`/property/listings/${id}/reviews${qs({ cursor, limit })}`),
   demoUsers: () => request<UserPublic[]>("/property/auth/demo-users"),

@@ -27,10 +27,11 @@ log = logging.getLogger("seed.property")
 CACHE_DIR = Path("/data/seed-cache")  # persistent volume: download each photo only once
 
 
-def upload_photos() -> None:
+def upload_photos(manifest: Path = PHOTOS_FILE) -> None:
+    """Copy every photo in `manifest` to the bucket (skips ones already there)."""
     settings = get_settings()
     s3 = s3_client(settings)
-    photos = json.loads(PHOTOS_FILE.read_text())["photos"]
+    photos = json.loads(manifest.read_text())["photos"]
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     uploaded = 0
     # local_address=0.0.0.0 forces IPv4: Docker's default network has no IPv6 route.

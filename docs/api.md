@@ -119,6 +119,13 @@ Wishlists (auth, own only):
 | DELETE | `/wishlists/{id}` | – | 204 |
 | PUT / DELETE | `/wishlists/{id}/items/{listing_id}` | – | 204 (idempotent) |
 
+Experiences and services (read-only catalogue, ADR 0011):
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| GET | `/offerings?kind=experience\|service&city=&category=` | – | `[{id, kind, title, category, city, state, price, price_unit, duration_minutes, rating_avg, review_count, photos}]`, best rated first |
+| GET | `/offerings/{id}` | – | the above + `description, max_guests, host`; 404 if unknown |
+
 Events also emitted by property: `user.upserted {user_id, name, email, is_host, is_superhost}` (for
 the notification service's recipient directory) and `review.created {review_id, listing_id,
 listing_title, host_id, author_id, author_name, rating}`.

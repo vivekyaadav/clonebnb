@@ -12,8 +12,8 @@ const TABS = [
 ] as const;
 
 /**
- * Airbnb's top-level "Homes / Experiences / Services" switch. clonebnb only books
- * homes; the other two tabs lead to "Coming soon" pages.
+ * Airbnb's top-level "Homes / Experiences / Services" switch. Homes are bookable;
+ * experiences and services are a browsable catalogue.
  * `inline` = desktop header (icon beside the label); otherwise the mobile layout
  * (icon above the label, full-width row).
  */

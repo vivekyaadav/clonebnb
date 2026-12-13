@@ -214,3 +214,51 @@ class WishlistItem(Base):
         ForeignKey("listings.id", ondelete="CASCADE"), primary_key=True
     )
     added_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class Offering(Base):
+    """An experience (a guided activity) or a service (private chef, photographer, ...),
+    browsable next to homes like on Airbnb. Catalogue only: in this demo they are not
+    bookable (no calendar), so no other service needs them and no events are emitted.
+    """
+
+    __tablename__ = "offerings"
+    __table_args__ = (
+        CheckConstraint("kind IN ('experience','service')", name="kind"),
+        CheckConstraint("price > 0", name="offering_price_positive"),
+        CheckConstraint("price_unit IN ('guest','group','session')", name="price_unit"),
+        Index("ix_offerings_kind_city", "kind", "city"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(12))
+    host_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    title: Mapped[str] = mapped_column(String(120))
+    category: Mapped[str] = mapped_column(String(40))
+    description: Mapped[str] = mapped_column(Text)
+    city: Mapped[str] = mapped_column(String(100))
+    state: Mapped[str] = mapped_column(String(100))
+    price: Mapped[int] = mapped_column(Integer)  # paise, per price_unit
+    price_unit: Mapped[str] = mapped_column(String(10))
+    duration_minutes: Mapped[int] = mapped_column(Integer)
+    max_guests: Mapped[int] = mapped_column(Integer)
+    rating_avg: Mapped[float | None] = mapped_column(Float)
+    review_count: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+    host: Mapped[User] = relationship()
+    photos: Mapped[list[OfferingPhoto]] = relationship(
+        order_by="OfferingPhoto.position", cascade="all, delete-orphan"
+    )
+
+
+class OfferingPhoto(Base):
+    __tablename__ = "offering_photos"
+    __table_args__ = (UniqueConstraint("offering_id", "position"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    offering_id: Mapped[str] = mapped_column(ForeignKey("offerings.id", ondelete="CASCADE"))
+    object_key: Mapped[str] = mapped_column(String(300))
+    width: Mapped[int] = mapped_column(Integer)
+    height: Mapped[int] = mapped_column(Integer)
+    position: Mapped[int] = mapped_column(Integer)

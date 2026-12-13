@@ -32,6 +32,12 @@ def seed_users_events(db: Database) -> None:
     property_seed.backfill_user_events(db)
 
 
+def seed_offerings(db: Database) -> None:
+    from seed import offerings
+
+    offerings.run(db)
+
+
 def seed_booking_extras(db: Database) -> None:
     from seed import booking_extras
 
@@ -44,6 +50,8 @@ SEEDERS = {
     # P4 additions for databases seeded earlier (both idempotent):
     "users-events": ("services.property.app.settings", seed_users_events),
     "booking-extras": ("services.booking.app.settings", seed_booking_extras),
+    # Experiences and services, added to an already seeded properties.db (idempotent):
+    "offerings": ("services.property.app.settings", seed_offerings),
 }
 
 
