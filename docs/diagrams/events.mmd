@@ -1,0 +1,42 @@
+%% clonebnb: event flow (transactional outbox → Kafka → idempotent consumers).
+%% Rendered by render.mjs (Mermaid 12.4.1).
+flowchart LR
+  subgraph producers["Producers: domain change + outbox row in ONE SQLite transaction"]
+    direction TB
+    p["property-service<br/>listing.created / updated / deleted<br/>user.upserted · review.created"]
+    b["booking-service<br/>booking.confirmed / cancelled / completed"]
+  end
+
+  subgraph kafka["Kafka 4.4 (KRaft) · key = listing id · kept forever"]
+    direction TB
+    pe{{"property-events"}}
+    be{{"booking-events"}}
+    dlq["*.dlq topics<br/>where a consumer parks a message<br/>after 3 failed attempts"]
+  end
+
+  subgraph consumers["Consumers: idempotent (processed_events table / ES external version)"]
+    direction TB
+    cb["booking-service<br/>listing_snapshot replica<br/>(price, rules, status)"]
+    cp["property-service<br/>review_eligibility<br/>(booking.completed)"]
+    cn["notification-service<br/>notifications + recipients<br/>→ SSE bell + email"]
+    ci["search-ingestion<br/>version-guarded upserts<br/>+ unavailable date ranges"]
+  end
+
+  es[("Elasticsearch<br/>listings_v1")]
+
+  p -->|outbox relay| pe
+  b -->|outbox relay| be
+  pe --> cb
+  pe --> cn
+  pe --> ci
+  be --> cp
+  be --> cn
+  be --> ci
+  ci --> es
+
+  classDef app fill:#fef2f2,stroke:#e11d48,color:#881337
+  classDef topic fill:#f0fdf4,stroke:#16a34a,color:#14532d
+  classDef dl fill:#fafafa,stroke:#a1a1aa,color:#3f3f46
+  class p,b,cb,cp,cn,ci app
+  class pe,be,es topic
+  class dlq dl

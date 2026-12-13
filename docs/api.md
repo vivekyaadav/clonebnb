@@ -126,6 +126,12 @@ Experiences and services (read-only catalogue, ADR 0011):
 | GET | `/offerings?kind=experience\|service&city=&category=` | – | `[{id, kind, title, category, city, state, price, price_unit, duration_minutes, rating_avg, review_count, photos}]`, best rated first |
 | GET | `/offerings/{id}` | – | the above + `description, max_guests, host`; 404 if unknown |
 
+Co-host directory (read-only):
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| GET | `/cohosts?city=` | – | `[{id, name, avatar_url, is_superhost, host_since, bio, listing_count, review_count, rating_avg, cities}]`: hosts with at least one published home (in `city`, if given), Superhosts first, then by review count; rating weighted by reviews |
+
 Events also emitted by property: `user.upserted {user_id, name, email, is_host, is_superhost}` (for
 the notification service's recipient directory) and `review.created {review_id, listing_id,
 listing_title, host_id, author_id, author_name, rating}`.

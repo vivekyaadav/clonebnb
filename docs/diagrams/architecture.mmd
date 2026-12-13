@@ -1,0 +1,68 @@
+%% clonebnb: hosting and request path. Rendered by render.mjs (Mermaid 12.4.1).
+%% The event flow between services is in events.mmd.
+flowchart TB
+  user(["Browser / phone<br/>Next.js app"])
+
+  subgraph cf["Cloudflare edge (TLS terminates here)"]
+    direction LR
+    dns["clonebnb.viveklabs.in<br/>DNS + TLS + proxy"]
+    cdn["clonebnb-img.viveklabs.in<br/>CDN cache, 1 year"]
+  end
+
+  subgraph vm["Proxmox VE host → KVM VM airbnb-dev · Ubuntu 24.04 · 4 vCPU · ~11 GB RAM · Docker Compose (profiles full + tunnel)"]
+    direction TB
+    tunnel["cloudflared<br/>outbound-only tunnel, no open ports"]
+    gw["Caddy gateway :80<br/>path routing · compression · metrics"]
+    imgproxy["imgproxy<br/>presets w320…w1440 → WebP"]
+
+    fe["frontend<br/>Next.js 16 SSR"]
+    prop["property-service<br/>users · auth · listings · reviews<br/>wishlists · offerings · co-hosts"]
+    book["booking-service<br/>quotes · bookings (optimistic lock)<br/>mock payments · scheduler"]
+    search["search-service<br/>text · filters · dates · geo · paging"]
+    notif["notification-service<br/>in-app · SSE · email"]
+
+    pdb[("properties.db<br/>SQLite WAL")]
+    bdb[("bookings.db<br/>SQLite WAL")]
+    ndb[("notifications.db<br/>SQLite WAL")]
+    es[("Elasticsearch 9.5<br/>3 nodes · alias listings")]
+    garage[("Garage S3<br/>private photo bucket")]
+    mail["Mailpit<br/>mock email :8025"]
+
+    subgraph ops["Monitoring"]
+      direction LR
+      prom["Prometheus<br/>scrapes every service,<br/>gateway, Kafka, ES"] --> graf["Grafana :3001<br/>provisioned dashboard"]
+    end
+  end
+
+  google(["Google OAuth 2.0 / OIDC"])
+
+  user -->|HTTPS| dns
+  user -->|"&lt;img&gt;"| cdn
+  dns --> tunnel
+  cdn --> tunnel
+  tunnel -->|"app + /api/*"| gw
+  tunnel -->|image host| imgproxy
+  gw -->|/| fe
+  gw -->|/api/property| prop
+  gw -->|/api/booking| book
+  gw -->|/api/search| search
+  gw -->|"/api/notifications (SSE)"| notif
+  gw -->|presigned upload PUT| garage
+  imgproxy --> garage
+  prop --- pdb
+  book --- bdb
+  notif --- ndb
+  notif -->|SMTP| mail
+  search --> es
+  prop -.->|token exchange| google
+
+  classDef ext fill:#fff7ed,stroke:#f97316,color:#7c2d12
+  classDef edgecls fill:#eff6ff,stroke:#3b82f6,color:#1e3a8a
+  classDef app fill:#fef2f2,stroke:#e11d48,color:#881337
+  classDef store fill:#f0fdf4,stroke:#16a34a,color:#14532d
+  classDef opscls fill:#f5f3ff,stroke:#7c3aed,color:#3b0764
+  class user,google,dns,cdn ext
+  class tunnel,gw,imgproxy edgecls
+  class fe,prop,book,search,notif app
+  class pdb,bdb,ndb,es,garage store
+  class prom,graf,mail opscls

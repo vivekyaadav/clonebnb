@@ -1,5 +1,8 @@
 # Architecture
 
+Rendered diagrams: [system and hosting](diagrams/architecture.png) and
+[event flow](diagrams/events.png) (sources in [diagrams/](diagrams/)).
+
 clonebnb is five small FastAPI services, each owning its own SQLite database, behind one
 Caddy gateway. Services never read each other's databases: they share data through events
 on Kafka, written with a transactional outbox.
