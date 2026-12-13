@@ -24,6 +24,7 @@ export function PhotoCarousel({
   sizes = "(max-width: 550px) 100vw, (max-width: 950px) 50vw, (max-width: 1640px) 25vw, 20vw",
   rounded = "rounded-xl",
   aspect = "aspect-[20/19]",
+  dotsOnHover = false,
 }: {
   photos: Photo[];
   alt: string;
@@ -31,6 +32,8 @@ export function PhotoCarousel({
   sizes?: string;
   rounded?: string;
   aspect?: string;
+  /** Hide the dots until the pointer is over the photo (devices with hover only). */
+  dotsOnHover?: boolean;
 }) {
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
@@ -100,7 +103,7 @@ export function PhotoCarousel({
         </button>
       )}
       {photos.length > 1 && (
-        <div className="pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1">
+        <div className={`pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1 transition-opacity ${dotsOnHover ? "[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/carousel:opacity-100" : ""}`}>
           {dots.map((p, k) => {
             const i = first + k;
             const edge = (k === 0 && first > 0) || (k === dots.length - 1 && first + MAX_DOTS < photos.length);

@@ -8,7 +8,7 @@ import { ThemeCycleButton } from "./ThemeToggle";
 const COLUMNS: { title: string; links: [string, string][] }[] = [
   {
     title: "Support",
-    links: [["Help Centre", "/messages"], ["Get help with a safety issue", "/messages"], ["Cancellation options", "/trips"], ["Identity verification", "/verify-identity"]],
+    links: [["Help Centre", "/help"], ["Get help with a safety issue", "/help"], ["Cancellation options", "/trips"], ["Identity verification", "/verify-identity"]],
   },
   {
     title: "Hosting",
@@ -24,12 +24,12 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
 export function Footer() {
   const year = 2026;
   return (
-    <footer className="mt-12 border-t border-zinc-200 bg-zinc-50 text-sm dark:border-zinc-800 dark:bg-zinc-900">
-      <div className={`${GUTTER} grid gap-6 py-10 md:grid-cols-3 md:gap-8`}>
+    <footer className="mt-12 border-t border-zinc-200 bg-[#f7f7f7] text-sm md:text-[15px] dark:border-zinc-800 dark:bg-zinc-900">
+      <div className={`${GUTTER} grid gap-6 py-10 md:grid-cols-3 md:gap-8 md:py-12`}>
         {COLUMNS.map((col, i) => (
           <section key={col.title} className={i > 0 ? "border-t border-zinc-200 pt-6 md:border-t-0 md:pt-0 dark:border-zinc-800" : ""}>
             <h3 className="font-semibold">{col.title}</h3>
-            <ul className="mt-3 space-y-3 text-zinc-600 dark:text-zinc-400">
+            <ul className="mt-3 space-y-3 text-zinc-700 md:mt-4 md:space-y-4 dark:text-zinc-400">
               {col.links.map(([label, href]) => (
                 <li key={label}>
                   <Link href={href} className="hover:underline">{label}</Link>

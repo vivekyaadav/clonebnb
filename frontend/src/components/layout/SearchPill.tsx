@@ -6,25 +6,27 @@ import { Suspense, useState } from "react";
 import { ExpandedSearch, draftFrom, type Segment } from "@/components/search/ExpandedSearch";
 import { datesLabel, guestsLabel } from "@/components/search/labels";
 import { useSearchFilters } from "@/components/search/useSearchFilters";
+import { HouseArt } from "@/components/ui/Illustrations";
 
 type Labels = { where: string | null; dates: string | null; guests: string | null };
 
 function Pill({ labels, onOpen }: { labels: Labels; onOpen?: (s: Segment) => void }) {
   // Tablet (768-950px) gets a tighter pill; desktop the full one.
-  const part = "px-3 font-medium first:pl-5 min-[950px]:px-4 min-[950px]:first:pl-6";
+  const part = "px-3 font-medium min-[950px]:px-4";
   return (
-    <div className="flex items-center rounded-full border border-zinc-200 py-2 pr-2 text-sm shadow-[0_1px_2px_rgba(0,0,0,0.08),0_4px_12px_rgba(0,0,0,0.05)] transition-shadow hover:shadow-[0_2px_4px_rgba(0,0,0,0.18)] dark:border-zinc-700 dark:bg-zinc-800 dark:shadow-black/40">
-      <button type="button" onClick={() => onOpen?.("where")} className={`${part} max-w-40 truncate`}>
-        {labels.where ?? "Anywhere"}
+    <div className="flex items-center rounded-full border border-zinc-200 h-[52px] pl-2 pr-2 text-sm shadow-[0_1px_2px_rgba(0,0,0,0.08),0_4px_12px_rgba(0,0,0,0.05)] transition-shadow hover:shadow-[0_2px_4px_rgba(0,0,0,0.18)] dark:border-zinc-700 dark:bg-zinc-800 dark:shadow-black/40">
+      <button type="button" onClick={() => onOpen?.("where")} className={`${part} flex max-w-52 items-center gap-1.5 !pl-1`}>
+        <HouseArt size={34} className="shrink-0" />
+        <span className="truncate">{labels.where ?? "Anywhere"}</span>
       </button>
       <span className="h-6 w-px bg-zinc-300 dark:bg-zinc-600" />
       <button type="button" onClick={() => onOpen?.("checkin")} className={part}>
-        {labels.dates ?? "Any week"}
+        {labels.dates ?? "Anytime"}
       </button>
       <span className="h-6 w-px bg-zinc-300 dark:bg-zinc-600" />
       <button type="button" onClick={() => onOpen?.("who")} className="flex items-center pl-3 min-[950px]:pl-4">
-        <span className={labels.guests ? "font-medium" : "text-zinc-500 dark:text-zinc-400"}>{labels.guests ?? "Add guests"}</span>
-        <span className="ml-3 flex h-8 w-8 items-center justify-center rounded-full bg-brand text-white">
+        <span className="font-medium">{labels.guests ?? "Add guests"}</span>
+        <span className="ml-3 flex h-9 w-9 items-center justify-center rounded-full bg-brand text-white">
           <Search size={14} strokeWidth={3} />
         </span>
       </button>

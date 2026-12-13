@@ -24,7 +24,7 @@ async function allListings(): Promise<ListingCard[]> {
   return items;
 }
 
-type Row = { title: string; href: string; listings: ListingCard[] };
+type Row = { title: string; subtitle?: string; href: string; listings: ListingCard[] };
 
 /**
  * Airbnb's home page groups stays into rows by destination. With this demo's data
@@ -43,9 +43,14 @@ export function buildRows(listings: ListingCard[]): Row[] {
     listings: [...ls].sort((a, b) => b.review_count - a.review_count),
   }));
   const favourites = listings.filter(isGuestFavourite).sort((a, b) => (b.rating_avg ?? 0) - (a.rating_avg ?? 0));
-  if (favourites.length >= MIN_ROW) rows.splice(1, 0, { title: "Guest favourites", href: "/?sort=rating", listings: favourites });
+  if (favourites.length >= MIN_ROW) rows.splice(1, 0, {
+      title: "Guest favourite homes",
+      subtitle: "Guests often rate these homes highly",
+      href: "/?sort=rating",
+      listings: favourites,
+    });
   const rest = listings.filter((l) => (byState.get(l.state)?.length ?? 0) < MIN_ROW);
-  if (rest.length) rows.push({ title: "More stays across India", href: "/?all=1", listings: rest });
+  if (rest.length) rows.push({ title: "More stays across India", subtitle: "Smaller destinations worth a visit", href: "/?all=1", listings: rest });
   return rows;
 }
 

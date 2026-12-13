@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Star } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Star } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -14,10 +14,22 @@ import { formatMoney, isGuestFavourite, roomTypeLabel } from "@/lib/format";
  * hints that the row scrolls), then 3 / 5 / 6 / 7 / 8 as the screen widens.
  */
 const TRACK =
-  "grid auto-cols-[42%] grid-flow-col gap-3 min-[550px]:auto-cols-[30%] min-[950px]:auto-cols-[calc((100%-4*16px)/5)] min-[950px]:gap-4 min-[1128px]:auto-cols-[calc((100%-5*16px)/6)] min-[1440px]:auto-cols-[calc((100%-6*16px)/7)] min-[1880px]:auto-cols-[calc((100%-7*16px)/8)]";
+  "grid auto-cols-[42%] grid-flow-col gap-3 min-[550px]:auto-cols-[30%] min-[950px]:auto-cols-[calc((100%-4*12px)/5)] min-[1128px]:auto-cols-[calc((100%-5*12px)/6)] min-[1440px]:auto-cols-[calc((100%-6*12px)/7)] min-[1880px]:auto-cols-[calc((100%-7*12px)/8)]";
 
-/** One "Popular homes in …  ›" row: title links to the full search, arrows page the row. */
-export function ListingRow({ title, href, listings, priority }: { title: string; href: string; listings: ListingCard[]; priority?: boolean }) {
+/** One "Popular homes in …  →" row: title links to the full search, arrows page the row. */
+export function ListingRow({
+  title,
+  subtitle,
+  href,
+  listings,
+  priority,
+}: {
+  title: string;
+  subtitle?: string;
+  href: string;
+  listings: ListingCard[];
+  priority?: boolean;
+}) {
   const track = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
   const measure = useCallback(() => {
@@ -35,11 +47,16 @@ export function ListingRow({ title, href, listings, priority }: { title: string;
   const arrow = "flex h-8 w-8 items-center justify-center rounded-full bg-zinc-100 text-zinc-900 transition hover:bg-zinc-200 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-zinc-100 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700 dark:disabled:hover:bg-zinc-800";
   return (
     <section className="py-4 md:py-5">
-      <div className="mb-3 flex items-center justify-between gap-4">
-        <Link href={href} className="group flex items-center gap-1 text-lg font-semibold md:text-[22px]">
-          {title}
-          <ChevronRight size={18} strokeWidth={2.5} className="transition-transform group-hover:translate-x-0.5" />
-        </Link>
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <Link href={href} className="group flex items-center gap-2 text-lg font-semibold tracking-tight md:text-[22px]">
+            <span className="truncate">{title}</span>
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-zinc-100 transition group-hover:bg-zinc-200 md:h-8 md:w-8 dark:bg-zinc-800 dark:group-hover:bg-zinc-700">
+              <ArrowRight size={16} strokeWidth={2.5} />
+            </span>
+          </Link>
+          {subtitle && <p className="mt-0.5 text-sm text-zinc-500 md:text-base dark:text-zinc-400">{subtitle}</p>}
+        </div>
         <div className="hidden gap-2 md:flex">
           <button type="button" aria-label={`Previous ${title}`} disabled={edges.start} onClick={() => page(-1)} className={arrow}>
             <ChevronLeft size={16} strokeWidth={2.5} />
@@ -63,6 +80,11 @@ export function ListingRow({ title, href, listings, priority }: { title: string;
   );
 }
 
+/** Airbnb's short rating: 5.0, 4.9, 4.92. */
+function formatRating(r: number) {
+  return r >= 4.995 ? "5.0" : r.toFixed(2).replace(/0$/, "");
+}
+
 function RowCard({ listing: l, priority }: { listing: ListingCard; priority?: boolean }) {
   return (
     <Link href={`/rooms/${l.id}`} className="group block snap-start">
@@ -71,8 +93,9 @@ function RowCard({ listing: l, priority }: { listing: ListingCard; priority?: bo
           photos={l.photos}
           alt={l.title}
           priority={priority}
-          aspect="aspect-square"
-          rounded="rounded-2xl"
+          aspect="aspect-[20/19]"
+          rounded="rounded-[18px]"
+          dotsOnHover
           sizes="(max-width: 550px) 45vw, (max-width: 950px) 30vw, (max-width: 1440px) 18vw, 14vw"
         />
         {isGuestFavourite(l) && (
@@ -84,16 +107,16 @@ function RowCard({ listing: l, priority }: { listing: ListingCard; priority?: bo
           <HeartButton listingId={l.id} photoKey={l.photos[0]?.object_key} />
         </span>
       </div>
-      <div className="mt-2 text-[13px] leading-[18px] md:text-sm">
-        <h3 className="truncate font-semibold">
+      <div className="mt-2.5 text-[13px] leading-[18px] md:text-[15px] md:leading-5">
+        <h3 className="truncate font-medium">
           {roomTypeLabel(l.room_type, l.property_type)} in {l.city}
         </h3>
-        <p className="truncate text-zinc-500 dark:text-zinc-400">
+        <p className="truncate text-[13px] text-zinc-500 md:text-sm dark:text-zinc-400">
           {formatMoney(l.price_per_night)} night
           {l.rating_avg != null && (
             <>
               {" · "}
-              <Star size={10} className="-mt-0.5 inline fill-current" /> {l.rating_avg.toFixed(2)}
+              <Star size={10} className="-mt-0.5 inline fill-current" /> {formatRating(l.rating_avg)}
             </>
           )}
         </p>

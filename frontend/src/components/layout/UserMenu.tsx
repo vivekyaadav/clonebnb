@@ -1,65 +1,99 @@
 "use client";
 
-import { Globe, Menu, UserRound } from "lucide-react";
+import { CircleHelp, Globe, Heart, LogOut, Luggage, Menu, MessageSquare, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { Avatar } from "@/components/ui/Avatar";
+import { HouseArt } from "@/components/ui/Illustrations";
 import { useLogout, useMe } from "@/lib/auth";
 
 import { DemoLoginModal } from "./DemoLoginModal";
+import { HostTypeModal } from "./HostTypeModal";
+import { LanguageModal } from "./LanguageModal";
 import { ThemeSwitch } from "./ThemeToggle";
 
-const ITEM = "block w-full px-4 py-3 text-left text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800";
+export type MenuDialog = "login" | "host" | "language" | null;
+
+const ITEM = "flex w-full items-center gap-3 px-6 py-3 text-left text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800";
+const RULE = "mx-6 my-2 border-zinc-200 dark:border-zinc-800";
 
 /**
- * Account menu entries, shared by the desktop dropdown and the mobile "Profile" sheet.
- * `onDone` closes the surrounding menu; `onLogin` opens the demo login.
+ * Account menu entries in Airbnb's order, shared by the desktop dropdown and the mobile
+ * "Profile" sheet. `onDone` closes the surrounding menu; `onOpen` opens one of the
+ * dialogs, which live in the parent so they survive the menu closing.
  */
-export function AccountMenuItems({ onDone, onLogin }: { onDone: () => void; onLogin: () => void }) {
+export function AccountMenuItems({ onDone, onOpen }: { onDone: () => void; onOpen: (d: MenuDialog) => void }) {
   const { data: me } = useMe();
   const logout = useLogout();
+  const open = (d: MenuDialog) => () => {
+    onOpen(d);
+    onDone();
+  };
   return (
     <>
-      {me ? (
+      {me && (
         <>
-          <p className="px-4 py-2 text-sm font-semibold">{me.name}</p>
-          <Link href="/trips" className={ITEM} onClick={onDone}>Trips</Link>
-          <Link href="/wishlists" className={ITEM} onClick={onDone}>Wishlists</Link>
-          {me.is_host && (
-            <Link href="/host" className={ITEM} onClick={onDone}>Manage listings</Link>
-          )}
-          <Link href="/messages" className={ITEM} onClick={onDone}>Messages</Link>
-        </>
-      ) : (
-        <>
-          <button className={`${ITEM} font-semibold`} onClick={() => { onLogin(); onDone(); }}>Log in</button>
-          <button className={ITEM} onClick={() => { onLogin(); onDone(); }}>Sign up</button>
+          <Link href="/wishlists" className={ITEM} onClick={onDone}><Heart size={18} /> Wishlists</Link>
+          <Link href="/trips" className={ITEM} onClick={onDone}><Luggage size={18} /> Trips</Link>
+          <Link href="/messages" className={ITEM} onClick={onDone}><MessageSquare size={18} /> Messages</Link>
+          <hr className={RULE} />
         </>
       )}
-      <hr className="my-2 border-zinc-200 dark:border-zinc-800" />
-      <Link href="/host" className={ITEM} onClick={onDone}>{me?.is_host ? "Switch to hosting" : "Become a host"}</Link>
-      <div className="flex items-center justify-between gap-4 px-4 py-2 text-sm">
+      <button type="button" className={ITEM} onClick={open("language")}><Globe size={18} /> Languages &amp; currency</button>
+      <Link href="/help" className={ITEM} onClick={onDone}><CircleHelp size={18} /> Help Centre</Link>
+      <hr className={RULE} />
+      {me?.is_host ? (
+        <Link href="/host" className={`${ITEM} font-medium`} onClick={onDone}>Switch to hosting</Link>
+      ) : (
+        <button type="button" onClick={open("host")} className="flex w-full items-center gap-3 px-6 py-3 text-left hover:bg-zinc-50 dark:hover:bg-zinc-800">
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-medium">Become a host</span>
+            <span className="mt-0.5 block text-xs leading-4 text-zinc-500 dark:text-zinc-400">It&apos;s easy to start hosting and earn extra income.</span>
+          </span>
+          <HouseArt size={44} className="shrink-0" />
+        </button>
+      )}
+      <hr className={RULE} />
+      <div className="flex items-center justify-between gap-4 px-6 py-2 text-sm">
         <span>Appearance</span>
-        <span className="w-32">
+        <span className="w-28">
           <ThemeSwitch />
         </span>
       </div>
-      {me && (
-        <>
-          <hr className="my-2 border-zinc-200 dark:border-zinc-800" />
-          <button className={ITEM} onClick={() => { logout.mutate(); onDone(); }}>Log out</button>
-        </>
+      <hr className={RULE} />
+      {me ? (
+        <button type="button" className={ITEM} onClick={() => { logout.mutate(); onDone(); }}><LogOut size={18} /> Log out</button>
+      ) : (
+        <button type="button" className={ITEM} onClick={open("login")}>Log in or sign up</button>
       )}
     </>
   );
 }
 
+/** The dialogs the account menu can open (one at a time). */
+export function MenuDialogs({ dialog, onClose }: { dialog: MenuDialog; onClose: () => void }) {
+  return (
+    <>
+      <DemoLoginModal open={dialog === "login"} onClose={onClose} />
+      <HostTypeModal open={dialog === "host"} onClose={onClose} />
+      <LanguageModal open={dialog === "language"} onClose={onClose} />
+    </>
+  );
+}
+
+const ROUND = "flex h-11 w-11 items-center justify-center rounded-full bg-zinc-100 transition hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700";
+
+/**
+ * Right side of the desktop header, like Airbnb's: "Become a host" (opens the host-type
+ * picker) or "Switch to hosting", then a round profile button and a round menu button.
+ * Logged out, the profile button opens the login; logged in, both open the menu.
+ */
 export function UserMenu() {
   const { data: me } = useMe();
   const [open, setOpen] = useState(false);
-  const [loginOpen, setLoginOpen] = useState(false);
+  const [dialog, setDialog] = useState<MenuDialog>(null);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -74,39 +108,34 @@ export function UserMenu() {
     };
   }, [open]);
 
+  const hostLink = "hidden rounded-full px-4 py-3 text-sm font-medium hover:bg-zinc-100 min-[950px]:block dark:hover:bg-zinc-800";
   return (
-    <div className="flex items-center gap-1">
-      <Link
-        href="/host"
-        className="hidden rounded-full px-4 py-3 text-sm font-medium hover:bg-zinc-100 min-[950px]:block dark:hover:bg-zinc-800"
-      >
-        {me?.is_host ? "Switch to hosting" : "Become a host"}
-      </Link>
-      <button aria-label="Language and currency" title="English (IN) · ₹ INR" className="hidden rounded-full p-3 hover:bg-zinc-100 min-[950px]:block dark:hover:bg-zinc-800">
-        <Globe size={18} />
-      </button>
+    <div className="flex items-center gap-2">
+      {me?.is_host ? (
+        <Link href="/host" className={hostLink}>Switch to hosting</Link>
+      ) : (
+        <button type="button" onClick={() => setDialog("host")} className={hostLink}>Become a host</button>
+      )}
       {me && <NotificationBell />}
-      <div className="relative" ref={ref}>
+      <div className="relative flex items-center gap-2" ref={ref}>
         <button
-          onClick={() => setOpen((o) => !o)}
-          aria-label="Main menu"
-          aria-expanded={open}
-          className="flex items-center gap-3 rounded-full border border-zinc-200 py-1.5 pl-3.5 pr-1.5 transition-shadow hover:shadow-md dark:border-zinc-700 dark:hover:shadow-black/50"
+          type="button"
+          onClick={() => (me ? setOpen((o) => !o) : setDialog("login"))}
+          aria-label={me ? `Account: ${me.name}` : "Log in or sign up"}
+          className={`${ROUND} hidden min-[950px]:flex`}
         >
-          <Menu size={16} strokeWidth={2.5} />
-          {me ? (
-            <Avatar id={me.id} name={me.name} size={30} />
-          ) : (
-            <UserRound size={30} className="rounded-full bg-zinc-500 p-1 text-white" />
-          )}
+          {me ? <Avatar id={me.id} name={me.name} size={32} /> : <UserRound size={20} />}
+        </button>
+        <button type="button" onClick={() => setOpen((o) => !o)} aria-label="Main menu" aria-expanded={open} className={ROUND}>
+          <Menu size={18} strokeWidth={2.25} />
         </button>
         {open && (
-          <div className="absolute right-0 z-40 mt-2 w-64 overflow-hidden rounded-xl bg-white py-2 shadow-[0_2px_16px_rgba(0,0,0,0.12)] dark:bg-zinc-900 dark:shadow-black/40 dark:ring-1 dark:ring-zinc-800">
-            <AccountMenuItems onDone={() => setOpen(false)} onLogin={() => setLoginOpen(true)} />
+          <div className="absolute right-0 top-full z-40 mt-2 w-[280px] overflow-hidden rounded-2xl bg-white py-2 shadow-[0_2px_16px_rgba(0,0,0,0.12)] dark:bg-zinc-900 dark:shadow-black/40 dark:ring-1 dark:ring-zinc-800">
+            <AccountMenuItems onDone={() => setOpen(false)} onOpen={setDialog} />
           </div>
         )}
       </div>
-      <DemoLoginModal open={loginOpen} onClose={() => setLoginOpen(false)} />
+      <MenuDialogs dialog={dialog} onClose={() => setDialog(null)} />
     </div>
   );
 }

@@ -9,8 +9,7 @@ import { NotificationPanel, UnreadBadge, useUnreadCount } from "@/components/not
 import { Modal } from "@/components/ui/Modal";
 import { useMe } from "@/lib/auth";
 
-import { DemoLoginModal } from "./DemoLoginModal";
-import { AccountMenuItems } from "./UserMenu";
+import { AccountMenuItems, MenuDialogs, type MenuDialog } from "./UserMenu";
 
 /** Pages with their own fixed bottom bar (reserve / pay) hide the tab bar. */
 const HIDDEN_ON = [/^\/rooms\//, /^\/book\//];
@@ -25,7 +24,7 @@ export function MobileTabBar() {
   const unread = useUnreadCount(!!me);
   const [visible, setVisible] = useState(true);
   const [sheet, setSheet] = useState<"account" | "notifications" | null>(null);
-  const [loginOpen, setLoginOpen] = useState(false);
+  const [dialog, setDialog] = useState<MenuDialog>(null);
 
   useEffect(() => {
     let last = window.scrollY;
@@ -79,7 +78,7 @@ export function MobileTabBar() {
         )}
         <button
           type="button"
-          onClick={() => (me ? setSheet("account") : setLoginOpen(true))}
+          onClick={() => (me ? setSheet("account") : setDialog("login"))}
           className={tab(sheet === "account" || active("/host"))}
         >
           <CircleUserRound size={24} strokeWidth={1.75} /> {me ? "Profile" : "Log in"}
@@ -88,13 +87,13 @@ export function MobileTabBar() {
 
       <Modal open={sheet === "account"} onClose={() => setSheet(null)} title="Profile">
         <div className="py-2">
-          <AccountMenuItems onDone={() => setSheet(null)} onLogin={() => setLoginOpen(true)} />
+          <AccountMenuItems onDone={() => setSheet(null)} onOpen={setDialog} />
         </div>
       </Modal>
       <Modal open={sheet === "notifications"} onClose={() => setSheet(null)} title="Notifications">
         <NotificationPanel onNavigate={() => setSheet(null)} maxHeight="" />
       </Modal>
-      <DemoLoginModal open={loginOpen} onClose={() => setLoginOpen(false)} />
+      <MenuDialogs dialog={dialog} onClose={() => setDialog(null)} />
     </>
   );
 }

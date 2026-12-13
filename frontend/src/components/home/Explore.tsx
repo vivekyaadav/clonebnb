@@ -9,8 +9,10 @@ import { CategoryBar } from "@/components/explore/CategoryBar";
 import { GUTTER } from "@/components/explore/grid";
 import { ListingGrid } from "@/components/explore/ListingGrid";
 import { Header } from "@/components/layout/Header";
+import { FilterChips } from "@/components/search/FilterChips";
 import { FiltersButton } from "@/components/search/FiltersButton";
 import { MobileSearch } from "@/components/search/MobileSearch";
+import { isSearch, parseFilters } from "@/lib/search-api";
 
 import { HomeHeader } from "./HomeHeader";
 import { HomeRows } from "./HomeRows";
@@ -18,7 +20,8 @@ import { HomeRows } from "./HomeRows";
 /**
  * "/" with no query string is the home page (tabs, big search bar, destination rows).
  * Any query (a search, a category, map bounds, or ?all=1 from "Show all homes") is the
- * browse view: compact header, category strip + Filters, and the results grid/map.
+ * explore view under the compact header: browsing (?all=1, a category) shows the
+ * category strip + grid; a search shows Airbnb's filter chips + results list and map.
  */
 export function Explore() {
   const sp = useSearchParams();
@@ -42,6 +45,7 @@ export function Explore() {
       </>
     );
   }
+  const searching = isSearch(parseFilters(new URLSearchParams(sp.toString())));
   return (
     <>
       <Header exploreMobile>
@@ -51,7 +55,13 @@ export function Explore() {
           </div>
           <FiltersButton compact />
         </div>
-        <CategoryBar />
+        {searching ? (
+          <div className={`${GUTTER} hidden border-t border-zinc-200 md:block dark:border-zinc-800`}>
+            <FilterChips />
+          </div>
+        ) : (
+          <CategoryBar />
+        )}
       </Header>
       <main className={`${GUTTER} flex-1 pt-6`}>
         <ListingGrid />

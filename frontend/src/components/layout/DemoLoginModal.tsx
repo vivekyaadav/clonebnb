@@ -36,29 +36,35 @@ export function DemoLoginModal({ open, onClose }: { open: boolean; onClose: () =
   const guests = users.data?.filter((u) => !u.is_host) ?? [];
 
   return (
-    <Modal open={open} onClose={onClose} title="Log in or sign up">
-      <div className="p-6">
-        <h3 className="text-[22px] font-semibold">Welcome to clonebnb</h3>
+    <Modal open={open} onClose={onClose} title="Log in or sign up" bare>
+      <div className="px-6 pb-8 pt-10 md:px-10">
+        <div className="flex flex-col items-center text-brand">
+          <svg viewBox="0 0 32 32" width="44" height="44" aria-hidden>
+            <rect width="32" height="32" rx="8" fill="currentColor" />
+            <path d="M21 11.5a6 6 0 1 0 0 9" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" />
+          </svg>
+          <h3 className="mt-4 text-[26px] font-semibold text-zinc-900 dark:text-zinc-100">Log in or sign up</h3>
+        </div>
         {providers.data?.google && (
           <>
             <button
               type="button"
               onClick={() => window.location.assign(googleHref())}
-              className="mt-6 flex w-full items-center rounded-lg border border-zinc-900 px-5 py-3 text-sm font-semibold hover:bg-zinc-50 dark:border-zinc-100 dark:hover:bg-zinc-800"
+              className="mt-8 flex h-14 w-full items-center rounded-xl border border-zinc-300 px-5 text-base font-medium transition hover:border-zinc-900 hover:bg-zinc-50 dark:border-zinc-600 dark:hover:border-zinc-100 dark:hover:bg-zinc-800"
             >
               <GoogleMark />
               <span className="flex-1 text-center">Continue with Google</span>
               <span className="w-5" />
             </button>
-            <div className="my-6 flex items-center gap-4 text-xs text-zinc-500 dark:text-zinc-400">
+            <div className="my-6 flex items-center gap-4 text-sm text-zinc-500 dark:text-zinc-400">
               <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
-              or try a demo account
+              or
               <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
             </div>
           </>
         )}
-        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-          Demo accounts need no password. Hosts can also manage listings.
+        <p className={`text-center text-sm text-zinc-500 dark:text-zinc-400 ${providers.data?.google ? "" : "mt-6"}`}>
+          Try a demo account: no password needed. Hosts can also manage listings.
         </p>
         {users.isLoading && <p className="mt-6 text-sm text-zinc-500 dark:text-zinc-400">Loading accounts…</p>}
         {login.isError && <p className="mt-4 text-sm text-red-600">Login failed, please try again.</p>}

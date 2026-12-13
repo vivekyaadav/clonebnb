@@ -4,6 +4,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { List, Map as MapIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { datesLabel } from "@/components/search/labels";
 import { ResultsMap } from "@/components/search/ResultsMap";
 import { useSearchFilters } from "@/components/search/useSearchFilters";
 import { EMPTY_FILTERS, searchApi } from "@/lib/search-api";
@@ -83,7 +84,15 @@ export function SearchResults() {
       <div className={grid}>
         {listings.map((l, i) => (
           <div key={l.id} onMouseEnter={() => setHoveredId(l.id)} onMouseLeave={() => setHoveredId(null)}>
-            <ListingCard listing={l} priority={i < 4} stayTotal={l.stay_total ?? undefined} nights={l.nights ?? undefined} />
+            <ListingCard
+              listing={l}
+              priority={i < 4}
+              stayTotal={l.stay_total ?? undefined}
+              nights={l.nights ?? undefined}
+              dates={datesLabel(filters)}
+              aspect={desktopMap ? "aspect-[20/19] min-[950px]:aspect-[4/3]" : undefined}
+              rounded="rounded-[20px]"
+            />
           </div>
         ))}
         {(query.isPending || isFetchingNextPage) &&
@@ -93,19 +102,19 @@ export function SearchResults() {
   }
 
   return (
-    <div className={desktopMap ? "md:grid md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-6" : ""}>
+    <div className={desktopMap ? "md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-6 min-[1128px]:gap-12" : ""}>
       <div className="min-w-0">
         <div className="mb-6 flex items-center justify-between gap-4">
-          <p className="font-medium">
-            {total == null ? " " : total === 0 ? "" : total >= 1000 ? "Over 1,000 places" : `${total} ${total === 1 ? "place" : "places"}`}
+          <h1 className="text-lg font-semibold md:text-[22px]">
+            {total == null ? " " : total === 0 ? "" : total >= 1000 ? "Over 1,000 homes" : `${total} ${total === 1 ? "home" : "homes"}`}
             {filters.q && total ? ` in ${filters.q}` : ""}
-          </p>
+          </h1>
           <label className="flex items-center gap-2 text-sm">
             <span className="text-zinc-500 dark:text-zinc-400">Sort</span>
             <select
               value={filters.sort ?? ""}
               onChange={(e) => update({ sort: e.target.value || null })}
-              className="rounded-lg border border-zinc-300 bg-white px-3 py-2 font-medium outline-none focus:border-zinc-900 dark:focus:border-zinc-100 dark:border-zinc-600 dark:bg-zinc-900"
+              className="rounded-full border border-zinc-300 bg-white px-4 py-2 font-medium outline-none focus:border-zinc-900 dark:focus:border-zinc-100 dark:border-zinc-600 dark:bg-zinc-900"
             >
               {SORTS.map((s) => (
                 <option key={s.value} value={s.value}>
@@ -121,7 +130,7 @@ export function SearchResults() {
 
       <div
         className={`${mobileMap ? "fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] top-[140px] z-20 block" : "hidden"} ${
-          desktopMap ? "md:sticky md:top-[180px] md:z-0 md:block md:h-[calc(100vh-200px)]" : "md:hidden"
+          desktopMap ? "md:sticky md:top-[170px] md:z-0 md:block md:h-[calc(100vh-194px)]" : "md:hidden"
         }`}
       >
         {/* Desktop: collapse the map into a full-width list (Airbnb's map-corner button) */}

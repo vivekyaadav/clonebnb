@@ -30,9 +30,13 @@ export function HomeHeader() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+    <header
+      className={`sticky top-0 z-30 border-b border-zinc-200 dark:border-zinc-800 ${
+        compact ? "bg-white dark:bg-zinc-900" : "bg-gradient-to-b from-white to-[#f7f7f7] dark:from-zinc-900 dark:to-zinc-900"
+      }`}
+    >
       {/* desktop / tablet */}
-      <div className={`${GUTTER} hidden h-20 items-center justify-between gap-4 md:flex`}>
+      <div className={`${GUTTER} hidden items-center justify-between gap-4 md:flex ${compact ? "h-20" : "h-24"}`}>
         <div className="flex-1">
           <Logo />
         </div>
@@ -41,7 +45,7 @@ export function HomeHeader() {
           <UserMenu />
         </div>
       </div>
-      <div className={`${GUTTER} hidden md:block ${compact ? "md:hidden" : "pb-6"}`}>
+      <div className={`${GUTTER} hidden md:block ${compact ? "md:hidden" : "pb-8 pt-1"}`}>
         <Suspense fallback={<div className="mx-auto h-16 max-w-[850px] rounded-full border border-zinc-200 dark:border-zinc-700" />}>
           <HomeSearchBar />
         </Suspense>
