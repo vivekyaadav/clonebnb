@@ -90,3 +90,34 @@ export function BellArt({ size = 48, className }: Props) {
     </svg>
   );
 }
+
+/** "All": a small globe (everything clonebnb offers, everywhere). */
+export function GlobeArt({ size = 48, className }: Props) {
+  const id = useId();
+  return (
+    <svg viewBox="0 0 64 64" width={size} height={size} className={className} aria-hidden>
+      <defs>
+        <radialGradient id={`${id}o`} cx=".35" cy=".3" r=".85">
+          <stop offset="0" stopColor="#8fd3fe" />
+          <stop offset="1" stopColor="#1d64c8" />
+        </radialGradient>
+        <radialGradient id={`${id}l`} cx=".35" cy=".3" r=".9">
+          <stop offset="0" stopColor="#a3e48a" />
+          <stop offset="1" stopColor="#2f8a3a" />
+        </radialGradient>
+        <clipPath id={`${id}c`}>
+          <circle cx="32" cy="29" r="22" />
+        </clipPath>
+      </defs>
+      <ellipse cx="32" cy="58" rx="20" ry="2.5" fill="#000" opacity=".12" />
+      <circle cx="32" cy="29" r="22" fill={`url(#${id}o)`} />
+      <g clipPath={`url(#${id}c)`} fill={`url(#${id}l)`}>
+        <path d="M14 14c5-4 12-5 16-3 3 2 1 6-3 7-3 1-4 4-2 7 2 2 0 5-4 5-4 1-7-2-8-6s-2-7 1-10Z" />
+        <path d="M37 21c3-2 8-2 10 1 3 3 2 8-1 11-2 3-1 7-4 9-3 2-6 0-6-4 0-3-3-5-2-9 0-3 1-6 3-8Z" />
+        <path d="M22 41c3-1 7 0 8 3 1 2-1 5-4 6-3 0-6-1-6-4 0-2 0-4 2-5Z" />
+      </g>
+      <ellipse cx="24" cy="17" rx="6" ry="3.5" fill="#fff" opacity=".35" transform="rotate(-30 24 17)" />
+      <circle cx="32" cy="29" r="22" fill="none" stroke="#0f3d7a" strokeOpacity=".25" strokeWidth="1" />
+    </svg>
+  );
+}

@@ -17,6 +17,8 @@ To try a failed payment, use a card number ending in `0002`; any other number is
   Where / When / Who bar (a white card slides to the active part) that collapses into the
   compact pill on scroll. Below are destination rows ("Popular homes in Maharashtra ›")
   that scroll sideways.
+- **All tab:** homes, experiences and services mixed on one page (home rows by
+  destination alternate with experience and service rows).
 - **Experiences and services:** 24 experiences and 16 services across India, with a
   category bar that starts with "All" (rows per category) and a detail page each. This is
   a browse-only catalogue; only homes can be booked (ADR 0011).
@@ -162,7 +164,8 @@ Requirements: Docker with Compose v2, GNU make and openssl. Elasticsearch needs
 ```bash
 git clone https://github.com/vivekyaadav/clonebnb && cd clonebnb
 make up              # first run writes .env with random secrets, builds, starts, waits until healthy
-make seed            # demo data: 46 users, 60 listings in India, 608 reviews, past + upcoming stays
+make seed            # demo data: 46 users, 90 homes in India, 898 reviews, past + upcoming stays,
+                     # 24 experiences, 16 services
 open http://localhost:8080
 ```
 

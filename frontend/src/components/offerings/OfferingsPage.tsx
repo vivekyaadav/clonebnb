@@ -135,7 +135,7 @@ function CategoryChip({ href, label, Icon, active }: { href: string; label: stri
   );
 }
 
-function OfferingCardView({ offering: o, priority, snap }: { offering: Offering; priority?: boolean; snap?: boolean }) {
+export function OfferingCardView({ offering: o, priority, snap }: { offering: Offering; priority?: boolean; snap?: boolean }) {
   return (
     <Link href={`${COPY[o.kind].path}/${o.id}`} className={`group block ${snap ? "snap-start" : ""}`}>
       <PhotoCarousel

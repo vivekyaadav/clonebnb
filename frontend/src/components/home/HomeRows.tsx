@@ -12,7 +12,7 @@ const MIN_ROW = 4;
 const TITLES = ["Popular homes in", "Stay in", "Homes in", "Getaways in"];
 
 /** All published listings (a few pages of the property feed; the demo has ~60). */
-async function allListings(): Promise<ListingCard[]> {
+export async function allListings(): Promise<ListingCard[]> {
   const items: ListingCard[] = [];
   let cursor: string | null = null;
   for (let i = 0; i < 10; i++) {
