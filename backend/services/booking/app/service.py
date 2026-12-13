@@ -1,6 +1,6 @@
 """Booking domain logic (framework-free; used by the API, the scheduler and the seed).
 
-create_booking implements the algorithm from CLAUDE.md / ADR 0007:
+create_booking implements the booking algorithm from ADR 0007:
   1. read v = listing_calendar.version and pricing from listing_snapshot
   2. validate (no booked nights in [check_in, check_out), guests, min nights, future dates)
   3. BEGIN IMMEDIATE; insert booking + one booked_nights row per night + payment + outbox

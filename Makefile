@@ -8,7 +8,7 @@ DC := docker compose $(COMPOSE_FILES) --env-file .env
 export ES_REPLICAS := $(if $(filter full,$(PROFILE)),2,0)
 EXTRA_PROFILES ?=
 
-.PHONY: help env hooks build up deploy reset-data down restart ps logs seed test test-backend test-frontend garage-init clean
+.PHONY: help env build up deploy reset-data down restart ps logs seed test test-backend test-frontend garage-init clean
 
 help: ## List commands
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  %-15s %s\n",$$1,$$2}'
@@ -16,8 +16,6 @@ help: ## List commands
 .env:
 	@infra/scripts/gen-env.sh
 
-hooks: ## Enable repo git hooks (blocks AI attribution trailers in commit messages)
-	git config core.hooksPath .githooks
 
 env: .env ## Create .env with generated secrets (never overwrites)
 

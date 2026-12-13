@@ -262,7 +262,6 @@ can be thrown away at any time: it is rebuilt from the Kafka topics.
 # on a fresh Ubuntu VM with Docker installed
 sudo sysctl -w vm.max_map_count=262144             # and persist it in /etc/sysctl.d/
 git clone https://github.com/vivekyaadav/clonebnb && cd clonebnb
-make hooks                                          # commit-msg hook (repo policy)
 make env                                            # writes .env with random secrets (mode 600)
 # add to .env: CLOUDFLARE_TUNNEL_TOKEN, PUBLIC_IMG_BASE=https://<img host>,
 #              GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET (optional)
