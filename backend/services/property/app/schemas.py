@@ -140,3 +140,16 @@ class OfferingDetail(OfferingCard):
     description: str
     max_guests: int
     host: HostDetail
+
+
+class CoHost(ORM):
+    id: str
+    name: str
+    avatar_url: str | None
+    is_superhost: bool
+    host_since: date | None
+    bio: str | None
+    listing_count: int
+    review_count: int
+    rating_avg: float | None
+    cities: list[str]

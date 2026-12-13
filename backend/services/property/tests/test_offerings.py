@@ -1,4 +1,4 @@
-"""Experiences/services catalogue: the additive seed and the read API."""
+"""Experiences/services catalogue (additive seed + read API) and the co-host directory."""
 
 import importlib
 from pathlib import Path
@@ -68,3 +68,20 @@ def test_filters_and_detail(client):
     assert detail["host"]["is_host"] is True and detail["description"]
     assert client.get(f"{P}/offerings", params={"kind": "boat"}).status_code == 400
     assert client.get(f"{P}/offerings/nope").status_code == 404
+
+
+def test_cohost_directory(client, db_path):
+    hosts = client.get(f"{P}/cohosts").json()
+    assert hosts and all(h["listing_count"] >= 1 for h in hosts)
+    flags = [h["is_superhost"] for h in hosts]
+    assert flags == sorted(flags, reverse=True)  # superhosts first
+    db = Database(db_path)
+    with db.read() as s:
+        published = s.scalar(
+            select(func.count()).select_from(m.Listing).where(m.Listing.status == "published")
+        )
+    db.dispose()
+    assert sum(h["listing_count"] for h in hosts) == published
+    in_goa = client.get(f"{P}/cohosts", params={"city": "Goa"}).json()
+    assert in_goa and all("Goa" in h["cities"] for h in in_goa)
+    assert client.get(f"{P}/cohosts", params={"city": "Atlantis"}).json() == []

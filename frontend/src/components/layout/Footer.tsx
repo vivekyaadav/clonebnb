@@ -12,7 +12,7 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
   },
   {
     title: "Hosting",
-    links: [["clonebnb your home", "/host"], ["Create a listing", "/host/listings/new"], ["Your reservations", "/host"], ["Hosting resources", "/host"]],
+    links: [["clonebnb your home", "/host"], ["Create a listing", "/host/listings/new"], ["Your reservations", "/host"], ["Find a co-host", "/cohosts"], ["Refer a host", "/refer"]],
   },
   {
     title: "clonebnb",

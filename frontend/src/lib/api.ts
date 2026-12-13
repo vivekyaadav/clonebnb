@@ -87,6 +87,20 @@ export type Offering = {
 };
 export type OfferingDetail = Offering & { description: string; max_guests: number; host: Host };
 
+/** An experienced host listed in the "Find a co-host" directory. */
+export type CoHost = {
+  id: string;
+  name: string;
+  avatar_url: string | null;
+  is_superhost: boolean;
+  host_since: string | null;
+  bio: string | null;
+  listing_count: number;
+  review_count: number;
+  rating_avg: number | null;
+  cities: string[];
+};
+
 export type Page<T> = { items: T[]; next_cursor: string | null };
 
 // ---------------------------------------------------------------- booking service
@@ -210,6 +224,7 @@ export const api = {
   listing: (id: string) => request<ListingDetail>(`/property/listings/${id}`),
   offerings: (kind: OfferingKind) => request<Offering[]>(`/property/offerings${qs({ kind })}`),
   offering: (id: string) => request<OfferingDetail>(`/property/offerings/${id}`),
+  cohosts: (city?: string | null) => request<CoHost[]>(`/property/cohosts${qs({ city })}`),
   reviews: (id: string, cursor?: string | null, limit = 10) =>
     request<Page<Review>>(`/property/listings/${id}/reviews${qs({ cursor, limit })}`),
   demoUsers: () => request<UserPublic[]>("/property/auth/demo-users"),

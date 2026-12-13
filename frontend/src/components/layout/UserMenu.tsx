@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleHelp, Globe, Heart, LogOut, Luggage, Menu, MessageSquare, UserRound } from "lucide-react";
+import { CircleHelp, Gift, Globe, Heart, LogOut, Luggage, Menu, MessageSquare, UserRound, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -55,6 +55,8 @@ export function AccountMenuItems({ onDone, onOpen }: { onDone: () => void; onOpe
           <HouseArt size={44} className="shrink-0" />
         </button>
       )}
+      <Link href="/refer" className={ITEM} onClick={onDone}><Gift size={18} /> Refer a host</Link>
+      <Link href="/cohosts" className={ITEM} onClick={onDone}><UsersRound size={18} /> Find a co-host</Link>
       <hr className={RULE} />
       <div className="flex items-center justify-between gap-4 px-6 py-2 text-sm">
         <span>Appearance</span>
