@@ -20,17 +20,18 @@ and CC0 photos ([docs/CREDITS.md](docs/CREDITS.md)).
 ## Contents
 
 1. [Features](#features)
-2. [Architecture](#architecture)
-3. [Hosting and server](#hosting-and-server)
-4. [Caching and image delivery (CDN)](#caching-and-image-delivery-cdn)
-5. [Booking correctness (no double booking)](#booking-correctness-no-double-booking)
-6. [Data model](#data-model)
-7. [API overview](#api-overview)
-8. [Run it locally](#run-it-locally)
-9. [Testing](#testing)
-10. [Security](#security)
-11. [Assumptions, trade-offs and known limitations](#assumptions-trade-offs-and-known-limitations)
-12. [Repository layout](#repository-layout)
+2. [Screenshots](#screenshots)
+3. [Architecture](#architecture)
+4. [Hosting and server](#hosting-and-server)
+5. [Caching and image delivery (CDN)](#caching-and-image-delivery-cdn)
+6. [Booking correctness (no double booking)](#booking-correctness-no-double-booking)
+7. [Data model](#data-model)
+8. [API overview](#api-overview)
+9. [Run it locally](#run-it-locally)
+10. [Testing](#testing)
+11. [Security](#security)
+12. [Assumptions, trade-offs and known limitations](#assumptions-trade-offs-and-known-limitations)
+13. [Repository layout](#repository-layout)
 
 ## Features
 
@@ -76,10 +77,28 @@ and CC0 photos ([docs/CREDITS.md](docs/CREDITS.md)).
 
 **Everywhere**
 - Dark mode (follows the system, or set it in the menu).
-- Responsive layouts for desktop, tablet and phone, with a bottom tab bar on phones.
+- Responsive layouts for desktop, tablet and phone. On phones: Airbnb's bottom tab bar
+  (Explore, Wishlists, Trips, Messages and a Profile avatar with an unread dot) that hides
+  while scrolling down, and a full-bleed listing page with a sticky price bar.
 - "Coming soon" pages for messages and identity verification.
 - **Monitoring:** Prometheus metrics from every service, the gateway, Kafka and
   Elasticsearch, with a provisioned Grafana dashboard (ADR 0010).
+
+## Screenshots
+
+All captured from the live site (demo accounts, CC0 photos).
+
+| Home: tabs, Where / When / Who bar, rows per destination | Search with filters, price-pin map and "search as I move the map" |
+|---|---|
+| ![Home page](docs/screenshots/home.jpg) | ![Search results with map](docs/screenshots/search-map.jpg) |
+| **Listing: 1 + 4 photo grid, host, sticky reserve card** | **Experiences catalogue** |
+| ![Listing page](docs/screenshots/listing.jpg) | ![Experiences](docs/screenshots/experiences.jpg) |
+| **Trips (past stays, reviews after a completed stay)** | **Host dashboard: listings and reservations** |
+| ![Trips](docs/screenshots/trips.jpg) | ![Host dashboard](docs/screenshots/host-dashboard.jpg) |
+
+| Phone: home with the bottom tab bar | Phone: listing page in dark mode |
+|---|---|
+| <img src="docs/screenshots/mobile-home.jpg" alt="Mobile home" width="300"> | <img src="docs/screenshots/mobile-listing-dark.jpg" alt="Mobile listing, dark mode" width="300"> |
 
 ## Architecture
 
@@ -111,6 +130,22 @@ The diagram sources are in [docs/diagrams/](docs/diagrams/) (`*.mmd`, Mermaid 12
 | **search-ingestion** | ES index `listings_v1` | Builds the search read model with version-guarded upserts; dead-letter topic | both topics |
 | **notification** | `notifications.db` | In-app notifications, SSE stream, emails through Mailpit | `user.upserted`, `booking.*`, `review.created` |
 | **frontend** | – | Next.js App Router (server rendering + client data fetching with TanStack Query) | – |
+
+### Events
+
+Every event uses the envelope `{event_id, event_type, aggregate_id, occurred_at, version,
+payload}` and carries the state consumers need (event-carried state transfer).
+
+| Topic (key) | Event | Producer | Consumers |
+|---|---|---|---|
+| `property-events` (listing id) | `listing.created` / `listing.updated` / `listing.deleted` | property | booking (`listing_snapshot`), search-ingestion (index) |
+| `property-events` (user id) | `user.upserted` | property | notification (recipients) |
+| `property-events` (listing id) | `review.created` | property | notification (tell the host) |
+| `booking-events` (listing id) | `booking.confirmed` / `booking.cancelled` | booking | search-ingestion (`unavailable` dates), notification (guest + host, email) |
+| `booking-events` (listing id) | `booking.completed` | booking | property (review eligibility), search-ingestion, notification |
+| `*.dlq` | any message that failed 3 times | consumers | kept for inspection and replay |
+
+Payload details: [docs/architecture.md](docs/architecture.md#events).
 
 ### Design decisions
 
@@ -564,6 +599,6 @@ backend/seed/             deterministic demo-data generator + additive seed step
 backend/scripts/          concurrency_demo.py, container health check, start script
 infra/                    docker-compose.yml (profiles dev/full/tunnel/test), Caddyfile, cloudflared, Garage,
                           Prometheus, Grafana (provisioning + dashboard generator), helper scripts
-docs/                     architecture.md, diagrams/, erd.md, api.md, adr/, CREDITS.md
+docs/                     architecture.md, diagrams/, screenshots/, erd.md, api.md, adr/, CREDITS.md
 Makefile                  every common task (make help)
 ```
