@@ -20,6 +20,7 @@
 
 import base64
 import hashlib
+import logging
 import secrets
 import time
 from datetime import timedelta
@@ -40,6 +41,8 @@ from . import models as m
 from .events import emit_user_event
 from .routes import cookie_secure, start_session
 from .settings import API_PREFIX, Settings, get_settings
+
+log = logging.getLogger(__name__)
 
 router = APIRouter(prefix=API_PREFIX, tags=["auth"])
 
@@ -146,10 +149,14 @@ def _exchange_code(
                 "code_verifier": verifier,
             },
         )
-    if r.status_code != 200 or "id_token" not in r.json():
-        raise GoogleLoginError(f"token endpoint returned {r.status_code}")
+    body = r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
+    if r.status_code != 200 or "id_token" not in body:
+        # Google's error code/description name the problem (e.g. invalid_client,
+        # redirect_uri_mismatch, invalid_grant) and contain no secrets.
+        detail = f"{body.get('error')} {body.get('error_description', '')}".strip()
+        raise GoogleLoginError(f"token endpoint returned {r.status_code}: {detail}")
     # Received directly from Google over TLS: signature check not required (see module doc).
-    return jwt.decode(r.json()["id_token"], options={"verify_signature": False})
+    return jwt.decode(body["id_token"], options={"verify_signature": False})
 
 
 def _check_claims(claims: dict, settings: Settings, nonce: str) -> None:
@@ -205,14 +212,26 @@ def google_callback(
         flow = jwt.decode(
             request.cookies.get(FLOW_COOKIE, ""), settings.jwt_secret, algorithms=["HS256"]
         )
-    except jwt.InvalidTokenError:
-        return fail  # no/expired flow cookie: not a flow we started
+    except jwt.InvalidTokenError as e:
+        # no/expired flow cookie: not a flow we started (or the cookie was not sent back)
+        log.warning(
+            "google sign-in failed: flow cookie %s (%s)",
+            "missing" if FLOW_COOKIE not in request.cookies else "invalid",
+            type(e).__name__,
+        )
+        return fail
     if not code or not state or not secrets.compare_digest(state, flow["state"]):
-        return fail  # user cancelled at Google, or a forged callback (CSRF)
+        # user cancelled at Google, or a forged callback (CSRF)
+        log.warning(
+            "google sign-in failed: %s",
+            request.query_params.get("error") or ("no code" if not code else "state mismatch"),
+        )
+        return fail
     try:
         claims = _exchange_code(settings, request, code, flow["verifier"], transport)
         _check_claims(claims, settings, flow["nonce"])
-    except GoogleLoginError, httpx.HTTPError, jwt.InvalidTokenError, ValueError:
+    except (GoogleLoginError, httpx.HTTPError, jwt.InvalidTokenError, ValueError) as e:
+        log.warning("google sign-in failed: %s: %s", type(e).__name__, e)
         return fail
     user = _upsert_user(db, claims)
     response = RedirectResponse(_safe_next(flow.get("next")), status_code=302)
