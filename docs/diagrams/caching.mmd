@@ -1,0 +1,45 @@
+%% clonebnb: caching layers and the image CDN path. Rendered by render.mjs (Mermaid 12.4.1).
+%% Details: README "Caching and image delivery (CDN)" and ADR 0006.
+flowchart LR
+  subgraph browser["Browser"]
+    direction TB
+    tq["TanStack Query cache<br/>API data in memory · staleTime 60 s"]
+    hc["HTTP cache<br/>images · JS/CSS (immutable, 1 year)<br/>map worker (1 day)"]
+    lazy["next/image<br/>srcset → smallest sharp preset<br/>lazy load · first row priority<br/>carousel loads photo n+1 on demand"]
+  end
+
+  subgraph cf["Cloudflare edge"]
+    direction TB
+    imgcdn["clonebnb-img.viveklabs.in<br/>edge cache · max-age 1 year<br/>HIT ≈ 0.08 s"]
+    appcdn["clonebnb.viveklabs.in<br/>/_next/static cached (immutable)<br/>/api/* DYNAMIC, never cached"]
+  end
+
+  subgraph vm["VM · Docker Compose"]
+    direction TB
+    tunnel["cloudflared tunnel"]
+    imgproxy["imgproxy<br/>presets w320 · w480 · w720 · w960 · w1440<br/>resize + WebP q75–80<br/>Cache-Control: public, max-age=31536000"]
+    garage[("Garage S3<br/>private bucket<br/>originals, immutable keys")]
+    gw["Caddy gateway"]
+    apis["APIs<br/>property · booking · search · notification"]
+    rm[("Read models<br/>listing_snapshot (booking)<br/>Elasticsearch (search)")]
+  end
+
+  lazy -- "GET /insecure/w480/plain/&lt;key&gt;" --> hc
+  hc -- "miss" --> imgcdn
+  imgcdn -- "MISS ≈ 0.2 s<br/>(first view per size, per edge)" --> tunnel
+  tunnel -- "image host → imgproxy<br/>(skips the gateway)" --> imgproxy
+  imgproxy -- "read original" --> garage
+
+  tq -- "stale or missing" --> appcdn
+  appcdn --> tunnel
+  tunnel -- "app host" --> gw
+  gw --> apis
+  apis -- "local reads,<br/>no cross-service calls" --> rm
+
+  upload(["Host upload"]) -. "presigned PUT, 10 min<br/>uploads/&lt;user_id&gt;/…" .-> gw
+  gw -. "PUT /&lt;bucket&gt;/uploads/*" .-> garage
+
+  classDef cache fill:#e8f5e9,stroke:#2e7d32,color:#1b1b1b
+  classDef live fill:#fff3e0,stroke:#e65100,color:#1b1b1b
+  class tq,hc,imgcdn,rm cache
+  class apis live

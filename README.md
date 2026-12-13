@@ -91,6 +91,13 @@ and CC0 photos ([docs/CREDITS.md](docs/CREDITS.md)).
 
 ![Event flow: producers write an outbox row in the same transaction; Kafka; idempotent consumers](docs/diagrams/events.png)
 
+### Caching and image CDN
+
+![Caching layers: browser caches, Cloudflare edge cache for images and static assets, imgproxy resizing from the private Garage bucket; API responses never cached](docs/diagrams/caching.png)
+
+Green boxes are caches; API responses (orange) are always live. Details in
+[Caching and image delivery (CDN)](#caching-and-image-delivery-cdn).
+
 The diagram sources are in [docs/diagrams/](docs/diagrams/) (`*.mmd`, Mermaid 12.4.1).
 `render.mjs` regenerates the PNG/SVG files.
 
@@ -311,6 +318,8 @@ Elasticsearch (through es-exporter). Grafana is provisioned from code
 Photos are stored once, at full size, in a **private** Garage S3 bucket, and are never
 served straight from it. Each resized version is generated once by imgproxy and then
 served from Cloudflare's edge, close to the visitor (ADR 0006).
+
+![Caching and image CDN diagram](docs/diagrams/caching.png)
 
 ```
 upload:  browser ──presigned PUT (10 min, uploads/<user_id>/…)──▶ Caddy ──▶ Garage bucket (private)
