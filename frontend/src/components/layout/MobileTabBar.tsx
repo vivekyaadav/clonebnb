@@ -1,11 +1,12 @@
 "use client";
 
-import { Bell, CircleUserRound, Heart, MessageSquare, Plane, Search } from "lucide-react";
+import { Bell, CircleUserRound, Heart, Luggage, MessageSquare, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { NotificationPanel, UnreadBadge, useUnreadCount } from "@/components/notifications/NotificationBell";
+import { NotificationPanel, useUnreadCount } from "@/components/notifications/NotificationBell";
+import { Avatar } from "@/components/ui/Avatar";
 import { Modal } from "@/components/ui/Modal";
 import { useMe } from "@/lib/auth";
 
@@ -15,8 +16,10 @@ import { AccountMenuItems, MenuDialogs, type MenuDialog } from "./UserMenu";
 const HIDDEN_ON = [/^\/rooms\//, /^\/book\//];
 
 /**
- * Airbnb's mobile bottom navigation (< 768px). Slides away while scrolling down and
- * comes back on scroll up. Notifications and the account menu open as sheets.
+ * Airbnb's mobile bottom navigation (< 768px): Explore · Wishlists · Log in when logged
+ * out; Explore · Wishlists · Trips · Messages · Profile (the member's picture) when logged
+ * in. Slides away while scrolling down and comes back on scroll up. The Profile sheet
+ * holds the account menu, with Notifications first; a red dot on Profile flags unread ones.
  */
 export function MobileTabBar() {
   const pathname = usePathname();
@@ -41,52 +44,64 @@ export function MobileTabBar() {
   if (HIDDEN_ON.some((re) => re.test(pathname))) return null;
 
   const active = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  // Airbnb: active tab = brand-red icon + label; the rest grey. Thin outline icons.
   const tab = (on: boolean) =>
-    `relative flex flex-1 flex-col items-center gap-1 pt-2 text-[10px] font-medium ${
-      on ? "text-brand" : "text-zinc-600 dark:text-zinc-400"
+    `relative flex min-w-[64px] flex-col items-center gap-1 px-1 pt-2.5 text-[10px] leading-3 ${
+      on ? "font-semibold text-brand" : "font-medium text-zinc-500 dark:text-zinc-400"
     }`;
+  const icon = { size: 24, strokeWidth: 1.6 } as const;
+  const profileOn = sheet === "account" || active("/host");
 
   return (
     <>
       <nav
         aria-label="Main"
-        className={`fixed inset-x-0 bottom-0 z-40 flex border-t border-zinc-200 bg-white pb-[max(0.5rem,env(safe-area-inset-bottom))] transition-transform duration-300 md:hidden dark:border-zinc-800 dark:bg-zinc-900 ${
-          visible ? "translate-y-0" : "translate-y-full"
-        }`}
+        className={`fixed inset-x-0 bottom-0 z-40 flex h-[calc(64px+env(safe-area-inset-bottom))] items-start border-t border-zinc-200 bg-white pb-[env(safe-area-inset-bottom)] transition-transform duration-300 md:hidden dark:border-zinc-800 dark:bg-zinc-900 ${
+          me ? "justify-around px-2" : "justify-center gap-10"
+        } ${visible ? "translate-y-0" : "translate-y-full"}`}
       >
-        <Link href="/" className={tab(active("/"))}>
-          <Search size={24} strokeWidth={active("/") ? 2.5 : 1.75} /> Explore
+        <Link href="/" className={tab(active("/") || active("/all") || active("/experiences") || active("/services"))}>
+          <Search {...icon} /> Explore
         </Link>
         <Link href="/wishlists" className={tab(active("/wishlists"))}>
-          <Heart size={24} strokeWidth={active("/wishlists") ? 2.5 : 1.75} /> Wishlists
-        </Link>
-        <Link href="/trips" className={tab(active("/trips"))}>
-          <Plane size={24} strokeWidth={active("/trips") ? 2.5 : 1.75} /> Trips
+          <Heart {...icon} /> Wishlists
         </Link>
         {me ? (
-          <button type="button" onClick={() => setSheet("notifications")} className={tab(sheet === "notifications")}>
-            <span className="relative">
-              <Bell size={24} strokeWidth={1.75} />
-              {unread > 0 && <UnreadBadge count={unread} className="-right-2.5 -top-1.5" />}
-            </span>
-            Notifications
-          </button>
+          <>
+            <Link href="/trips" className={tab(active("/trips"))}>
+              <Luggage {...icon} /> Trips
+            </Link>
+            <Link href="/messages" className={tab(active("/messages"))}>
+              <MessageSquare {...icon} /> Messages
+            </Link>
+            <button type="button" onClick={() => setSheet("account")} className={tab(profileOn)} aria-label={unread ? `Profile, ${unread} unread notifications` : "Profile"}>
+              {/* Airbnb shows the member's own picture here */}
+              <span className={`relative rounded-full ${profileOn ? "ring-2 ring-brand ring-offset-1 dark:ring-offset-zinc-900" : ""}`}>
+                <Avatar id={me.id} name={me.name} size={24} />
+                {unread > 0 && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-brand dark:border-zinc-900" />}
+              </span>
+              Profile
+            </button>
+          </>
         ) : (
-          <Link href="/messages" className={tab(active("/messages"))}>
-            <MessageSquare size={24} strokeWidth={active("/messages") ? 2.5 : 1.75} /> Messages
-          </Link>
+          <button type="button" onClick={() => setDialog("login")} className={tab(false)}>
+            <CircleUserRound {...icon} /> Log in
+          </button>
         )}
-        <button
-          type="button"
-          onClick={() => (me ? setSheet("account") : setDialog("login"))}
-          className={tab(sheet === "account" || active("/host"))}
-        >
-          <CircleUserRound size={24} strokeWidth={1.75} /> {me ? "Profile" : "Log in"}
-        </button>
       </nav>
 
       <Modal open={sheet === "account"} onClose={() => setSheet(null)} title="Profile">
         <div className="py-2">
+          <button
+            type="button"
+            onClick={() => setSheet("notifications")}
+            className="flex w-full items-center gap-3 px-6 py-3 text-left text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800"
+          >
+            <Bell size={18} /> <span className="flex-1">Notifications</span>
+            {unread > 0 && (
+              <span className="rounded-full bg-brand px-2 py-0.5 text-xs font-bold text-white">{unread > 9 ? "9+" : unread}</span>
+            )}
+          </button>
           <AccountMenuItems onDone={() => setSheet(null)} onOpen={setDialog} />
         </div>
       </Modal>
