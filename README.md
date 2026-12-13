@@ -22,14 +22,15 @@ and CC0 photos ([docs/CREDITS.md](docs/CREDITS.md)).
 1. [Features](#features)
 2. [Architecture](#architecture)
 3. [Hosting and server](#hosting-and-server)
-4. [Booking correctness (no double booking)](#booking-correctness-no-double-booking)
-5. [Data model](#data-model)
-6. [API overview](#api-overview)
-7. [Run it locally](#run-it-locally)
-8. [Testing](#testing)
-9. [Security](#security)
-10. [Assumptions, trade-offs and known limitations](#assumptions-trade-offs-and-known-limitations)
-11. [Repository layout](#repository-layout)
+4. [Caching and image delivery (CDN)](#caching-and-image-delivery-cdn)
+5. [Booking correctness (no double booking)](#booking-correctness-no-double-booking)
+6. [Data model](#data-model)
+7. [API overview](#api-overview)
+8. [Run it locally](#run-it-locally)
+9. [Testing](#testing)
+10. [Security](#security)
+11. [Assumptions, trade-offs and known limitations](#assumptions-trade-offs-and-known-limitations)
+12. [Repository layout](#repository-layout)
 
 ## Features
 
@@ -127,7 +128,8 @@ The diagram sources are in [docs/diagrams/](docs/diagrams/) (`*.mmd`, Mermaid 12
   - Browsers upload straight to object storage with a presigned PUT; the API never
     handles the file bytes.
   - Reads go through imgproxy, which resizes to fixed width presets and serves WebP.
-    Cloudflare caches the results for a year (ADR 0006).
+    Cloudflare caches the results for a year (ADR 0006). See
+    [Caching and image delivery](#caching-and-image-delivery-cdn).
 - **IDs** are UUIDv7 (time-ordered, so feeds sort by id). **Money** is integer paise.
   **Stay dates** are half-open `[check_in, check_out)`.
 
@@ -301,6 +303,64 @@ Elasticsearch (through es-exporter). Grafana is provisioned from code
 - Outbox backlog and published events.
 - Events consumed, consumer lag and DLQ size.
 - Elasticsearch cluster health.
+
+## Caching and image delivery (CDN)
+
+### Image pipeline: private object storage → on-the-fly resizing → CDN
+
+Photos are stored once, at full size, in a **private** Garage S3 bucket, and are never
+served straight from it. Each resized version is generated once by imgproxy and then
+served from Cloudflare's edge, close to the visitor (ADR 0006).
+
+```
+upload:  browser ──presigned PUT (10 min, uploads/<user_id>/…)──▶ Caddy ──▶ Garage bucket (private)
+
+view:    browser ──GET https://clonebnb-img.viveklabs.in/insecure/w480/plain/<key>
+           │
+           ▼
+         Cloudflare edge cache ── HIT ──▶ image returned from the nearest edge (no traffic to the VM)
+           │ MISS (first request for this photo + size, per edge location)
+           ▼
+         Cloudflare Tunnel ──▶ imgproxy ──▶ reads s3://clonebnb-photos/<key> from Garage
+                                  │  resize to the preset width, convert to WebP (q75–80)
+                                  ▼
+                               Cache-Control: public, max-age=31536000 ──▶ Cloudflare stores it for a year
+```
+
+How each piece makes images open faster:
+
+| Technique | Where | Effect |
+|---|---|---|
+| **CDN edge caching** | `clonebnb-img.viveklabs.in` is proxied by Cloudflare; imgproxy sends `Cache-Control: public, max-age=31536000` (`IMGPROXY_TTL`) | After the first view, images come from Cloudflare's edge without touching the VM. Measured on the live site: **~0.18–0.24 s on a miss vs ~0.08 s on a hit (≈2.5× faster)**, and the VM's upload bandwidth and CPU aren't used for repeat views. |
+| **Immutable keys** | A changed photo always gets a new object key (UUIDv7) | Year-long caching is safe; nothing ever needs purging. |
+| **Five fixed width presets** | `w320 · w480 · w720 · w960 · w1440`; `IMGPROXY_ONLY_PRESETS=true` | Each photo has at most five URLs, so the cache hit rate stays high. Unknown sizes or options are rejected, so nobody can use the server to make arbitrary resizes. |
+| **WebP, sized to the slot** | imgproxy presets (`f:webp`, quality 75–80) | A card thumbnail (w480) is ~6–30 KB. Phones download the small preset instead of a full-size JPEG. |
+| **Responsive `srcset`** | `frontend/src/lib/image-loader.ts` (custom next/image loader rounds each requested width up to a preset) + a `sizes` attribute on every image | The browser picks the smallest preset that is sharp enough for the screen and pixel density. |
+| **Lazy loading and priority** | next/image lazy-loads by default; the first row's photos use `priority` | Photos below the fold load only when they come into view; the first visible ones load first (better LCP). |
+| **Carousel loads on demand** | `PhotoCarousel` mounts photo *n+1* only when the user reaches photo *n* | A card with 7 photos downloads 1–2 until someone swipes. |
+| **Separate image hostname** | The tunnel routes the image host straight to imgproxy, skipping the gateway | One less hop on a miss; image traffic doesn't compete with API traffic at Caddy. |
+| **No URL signing needed** | Presets only + `IMGPROXY_ALLOWED_SOURCES=s3://clonebnb-photos/` | The frontend builds stable URLs without a secret, and stable URLs are what make the CDN cache effective. |
+
+### Other caching layers
+
+| Layer | What | Setting |
+|---|---|---|
+| CDN + browser | Next.js JS/CSS bundles (content-hashed file names) | `public, max-age=31536000, immutable` |
+| Browser | MapLibre map worker script | `max-age=86400` |
+| Browser memory | API data (listings, offerings, wishlists, user, …) | TanStack Query, `staleTime` 60 s by default (`components/providers.tsx`), tuned per query: repeat visits and tab switches render instantly without refetching |
+| Read models | Data owned by another service, copied locally by events | booking's `listing_snapshot` (pricing without calling property); Elasticsearch for all search reads |
+| In-process | Settings objects, the deterministic seed generator | `functools.lru_cache` / `cache` |
+
+**Deliberately not cached:**
+- **API responses** (`/api/*` is `cf-cache-status: DYNAMIC`). Prices, availability and
+  bookings must always be current, and booking correctness depends on the database at the
+  moment of booking (see below).
+- **The notification stream**, which sends `Cache-Control: no-cache` so events arrive
+  immediately.
+- **No Redis.** At this scale, search goes to Elasticsearch and images to the CDN, and
+  SQLite reads on the same host are fast. Natural next steps would be short edge caching
+  of public catalogue reads (categories, amenities, offerings; e.g. `max-age=60,
+  stale-while-revalidate`), then Redis for hot listing pages if traffic grew.
 
 ## Booking correctness (no double booking)
 
