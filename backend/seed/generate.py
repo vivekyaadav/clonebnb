@@ -22,7 +22,9 @@ from seed import catalog as c
 
 SEED = 20261213
 N_LISTINGS = 60
+N_EXTRA = 30
 PHOTOS_FILE = Path(__file__).with_name("photos.json")
+EXTRA_PHOTOS_FILE = Path(__file__).with_name("photos_extra.json")
 EPOCH = datetime(2026, 12, 1, tzinfo=UTC)  # fixed "now" for history, keeps output stable
 
 
@@ -212,6 +214,110 @@ def _lng_offset(offset: float, lng: float, themes: list[str]) -> float:
     return inland if lng < 78 else -inland
 
 
+def _listing(
+    rng: random.Random,
+    dest: tuple,
+    theme: str,
+    host: SeedUser,
+    guests: list[SeedUser],
+    groups: dict[str, list[dict]],
+    hero: dict,
+    titles: set[str],
+    created_from: datetime,
+) -> SeedListing:
+    """One listing (with its past reviews) at a destination, in the given theme.
+
+    The order of rng calls is part of the output: changing it changes every later ID.
+    """
+    city, state, lat, lng, themes, areas = dest
+    t = c.THEMES[theme]
+    while True:  # re-draw until the title is unique across the catalogue
+        ptype = rng.choice(t["types"])
+        adj = rng.choice(c.ADJECTIVES)
+        area = rng.choice(areas)
+        type_text = ptype if ptype.startswith("A-") else ptype.lower()  # keep "A-frame"
+        title = rng.choice(t["titles"]).format(adj=adj, type=type_text, area=area)
+        title = title[0].upper() + title[1:]
+        if title not in titles:
+            titles.add(title)
+            break
+    bedrooms = 1 if ptype in ("Studio", "Tiny home", "A-frame") else rng.randint(1, 5)
+    beds = bedrooms + rng.randint(0, 2)
+    max_guests = min(16, beds * 2)
+    room_type = "private_room" if ptype == "Homestay" else "entire_place"
+    lo, hi = t["price"]
+    price = _rounded_price(rng, lo + bedrooms * 400, hi if bedrooms > 2 else (lo + hi) // 2)
+    description = "\n\n".join(
+        [
+            t["opener"].format(adj_l=adj.lower(), type_l=ptype.lower(), city=city),
+            f"The space: {bedrooms} bedroom{'s' if bedrooms > 1 else ''} with {beds} bed"
+            f"{'s' if beds > 1 else ''}, sleeps up to {max_guests}. "
+            "Linen, towels and toiletries are provided, and the home is cleaned "
+            "professionally between every stay.",
+            f"The neighbourhood: you're in {area}, {city}. Cafés, markets and local favourites "
+            "are close by, and we're happy to arrange airport or station pickups.",
+            "Guest access: the entire home is yours. Self check-in details are shared a day "
+            "before arrival.",
+        ]
+    )
+
+    # photos: the cover photo, then rooms and views
+    picks = [hero]
+    for g, k in (
+        ("room:living", 1),
+        ("room:bedroom", min(2, bedrooms)),
+        ("room:kitchen", 1),
+        (t["view"], 2),
+        ("room:bathroom", 1 if rng.random() < 0.4 else 0),
+    ):
+        pool = [p for p in groups[g] if p not in picks]
+        picks += rng.sample(pool, min(k, len(pool)))
+    created = created_from + timedelta(hours=rng.randint(0, 23))
+    listing_id = seeded_uuid7(rng, created)
+    photos = [
+        SeedPhoto(seeded_uuid7(rng, created), p["key"], p["width"], p["height"]) for p in picks
+    ]
+
+    amenities = sorted(
+        set(c.ESSENTIALS)
+        | set(rng.sample(t["amenities"], k=min(len(t["amenities"]), rng.randint(4, 7))))
+    )
+    categories = list(t["categories"][: rng.randint(1, len(t["categories"]))])
+
+    listing = SeedListing(
+        id=listing_id,
+        host_id=host.id,
+        theme=theme,
+        title=title,
+        description=description,
+        property_type=ptype,
+        room_type=room_type,
+        max_guests=max_guests,
+        bedrooms=bedrooms,
+        beds=beds,
+        bathrooms=max(1.0, bedrooms - rng.choice([0, 0, 0.5, 1])),
+        price_per_night=price,
+        cleaning_fee=rng.choice([0, 500, 750, 1000, 1500]) * 100,
+        min_nights=rng.choice([1, 1, 1, 2, 2, 3]),
+        address=f"{rng.randint(1, 250)}, {area}, {city}",
+        city=city,
+        state=state,
+        lat=round(lat + rng.uniform(-0.03, 0.03), 6),
+        lng=round(lng + _lng_offset(rng.uniform(-0.03, 0.03), lng, themes), 6),
+        created_at=created,
+        amenities=amenities,
+        categories=categories,
+        photos=photos,
+    )
+    listing.reviews = _reviews(rng, listing, host.name, guests)
+    return listing
+
+
+def _plan() -> list[tuple[tuple, str]]:
+    """Destinations round-robin, with each destination's themes in turn."""
+    return [(dest, dest[4][i % len(dest[4])]) for i in range(4) for dest in c.DESTINATIONS]
+
+
 @cache
 def generate() -> SeedData:
     rng = random.Random(SEED)
@@ -219,102 +325,56 @@ def generate() -> SeedData:
     groups = _photo_groups()
     used_heroes: dict[str, int] = {}
 
-    # Spread listings over destinations round-robin, theme chosen per destination.
-    plan = [(dest, dest[4][i % len(dest[4])]) for i in range(3) for dest in c.DESTINATIONS]
-    plan = plan[:N_LISTINGS]
+    plan = _plan()[:N_LISTINGS]
     rng.shuffle(plan)
 
     listings: list[SeedListing] = []
     titles: set[str] = set()
-    for n, ((city, state, lat, lng, themes, areas), theme) in enumerate(plan):
-        t = c.THEMES[theme]
-        host = hosts[n % len(hosts)]
-        while True:  # re-draw until the title is unique across the catalogue
-            ptype = rng.choice(t["types"])
-            adj = rng.choice(c.ADJECTIVES)
-            area = rng.choice(areas)
-            type_text = ptype if ptype.startswith("A-") else ptype.lower()  # keep "A-frame"
-            title = rng.choice(t["titles"]).format(adj=adj, type=type_text, area=area)
-            title = title[0].upper() + title[1:]
-            if title not in titles:
-                titles.add(title)
-                break
-        bedrooms = 1 if ptype in ("Studio", "Tiny home", "A-frame") else rng.randint(1, 5)
-        beds = bedrooms + rng.randint(0, 2)
-        max_guests = min(16, beds * 2)
-        room_type = "private_room" if ptype == "Homestay" else "entire_place"
-        lo, hi = t["price"]
-        price = _rounded_price(rng, lo + bedrooms * 400, hi if bedrooms > 2 else (lo + hi) // 2)
-        description = "\n\n".join(
-            [
-                t["opener"].format(adj_l=adj.lower(), type_l=ptype.lower(), city=city),
-                f"The space: {bedrooms} bedroom{'s' if bedrooms > 1 else ''} with {beds} bed"
-                f"{'s' if beds > 1 else ''}, sleeps up to {max_guests}. "
-                "Linen, towels and toiletries are provided, and the home is cleaned "
-                "professionally between every stay.",
-                f"The neighbourhood: you're in {area}, {city}. Cafés, markets and local favourites "
-                "are close by, and we're happy to arrange airport or station pickups.",
-                "Guest access: the entire home is yours. Self check-in details are shared a day "
-                "before arrival.",
-            ]
-        )
-
-        # photos: hero (rotating through the theme's pool), then rooms and views
-        hero_pool = groups[t["hero"]]
+    for n, (dest, theme) in enumerate(plan):
+        # cover photo: rotate through the theme's pool
+        hero_pool = groups[c.THEMES[theme]["hero"]]
         hero = hero_pool[used_heroes.get(theme, 0) % len(hero_pool)]
         used_heroes[theme] = used_heroes.get(theme, 0) + 1
-        picks = [hero]
-        for g, k in (
-            ("room:living", 1),
-            ("room:bedroom", min(2, bedrooms)),
-            ("room:kitchen", 1),
-            (t["view"], 2),
-            ("room:bathroom", 1 if rng.random() < 0.4 else 0),
-        ):
-            pool = [p for p in groups[g] if p not in picks]
-            picks += rng.sample(pool, min(k, len(pool)))
-        created = EPOCH - timedelta(days=900) + timedelta(days=n * 14, hours=rng.randint(0, 23))
-        listing_id = seeded_uuid7(rng, created)
-        photos = [
-            SeedPhoto(seeded_uuid7(rng, created), p["key"], p["width"], p["height"]) for p in picks
-        ]
-
-        amenities = sorted(
-            set(c.ESSENTIALS)
-            | set(rng.sample(t["amenities"], k=min(len(t["amenities"]), rng.randint(4, 7))))
+        created_from = EPOCH - timedelta(days=900) + timedelta(days=n * 14)
+        listings.append(
+            _listing(
+                rng, dest, theme, hosts[n % len(hosts)], guests, groups, hero, titles, created_from
+            )
         )
-        categories = list(t["categories"][: rng.randint(1, len(t["categories"]))])
-
-        listing = SeedListing(
-            id=listing_id,
-            host_id=host.id,
-            theme=theme,
-            title=title,
-            description=description,
-            property_type=ptype,
-            room_type=room_type,
-            max_guests=max_guests,
-            bedrooms=bedrooms,
-            beds=beds,
-            bathrooms=max(1.0, bedrooms - rng.choice([0, 0, 0.5, 1])),
-            price_per_night=price,
-            cleaning_fee=rng.choice([0, 500, 750, 1000, 1500]) * 100,
-            min_nights=rng.choice([1, 1, 1, 2, 2, 3]),
-            address=f"{rng.randint(1, 250)}, {area}, {city}",
-            city=city,
-            state=state,
-            lat=round(lat + rng.uniform(-0.03, 0.03), 6),
-            lng=round(lng + _lng_offset(rng.uniform(-0.03, 0.03), lng, themes), 6),
-            created_at=created,
-            amenities=amenities,
-            categories=categories,
-            photos=photos,
-        )
-        listing.reviews = _reviews(rng, listing, host.name, guests)
-        listings.append(listing)
 
     # "Trending" = the 8 most-reviewed listings
     for listing in sorted(listings, key=lambda li: -len(li.reviews))[:8]:
         if "trending" not in listing.categories:
             listing.categories.append("trending")
     return SeedData(hosts=hosts, guests=guests, listings=listings)
+
+
+@cache
+def generate_extra() -> list[SeedListing]:
+    """30 more homes, added to an already seeded catalogue (python -m seed extra-homes).
+
+    They continue the destination plan after the first N_LISTINGS, use their own rng (so
+    generate() and its IDs are unchanged) and their own cover photos: covers no listing
+    uses yet, then the ones from photos_extra.json, so no two homes share a cover.
+    Hosts and review authors are the existing seeded users.
+    """
+    base = generate()
+    rng = random.Random(SEED + 7)
+    groups = _photo_groups()
+    used = {li.photos[0].key for li in base.listings}
+    extra = json.loads(EXTRA_PHOTOS_FILE.read_text())["photos"]
+    covers = {
+        g: [p for p in groups[g] if p["key"] not in used] + [p for p in extra if g in p["groups"]]
+        for g in {t["hero"] for t in c.THEMES.values()}
+    }
+    titles = {li.title for li in base.listings}
+    listings = []
+    for n, (dest, theme) in enumerate(_plan()[N_LISTINGS : N_LISTINGS + N_EXTRA]):
+        hero = covers[c.THEMES[theme]["hero"]].pop(0)  # IndexError = not enough covers
+        host = base.hosts[(N_LISTINGS + n) % len(base.hosts)]
+        # interleaved with the first listings' creation dates, all in the past
+        created_from = EPOCH - timedelta(days=893) + timedelta(days=n * 28)
+        listings.append(
+            _listing(rng, dest, theme, host, base.guests, groups, hero, titles, created_from)
+        )
+    return listings

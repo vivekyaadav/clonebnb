@@ -1,0 +1,396 @@
+{
+ "source": "StockSnap.io via Openverse (api.openverse.org)",
+ "license": "CC0 1.0 — no attribution required; credits kept anyway",
+ "photos": [
+  {
+   "key": "seed/5312dc46-c998-4b5a-a275-e726b1baec05.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/9FKIWHQUTD.jpg",
+   "groups": [
+    "hero:beach"
+   ],
+   "title": "Beach Sand",
+   "creator": "Kh%FCrt%20Williams",
+   "landing": "https://stocksnap.io/photo/beach-sand-9FKIWHQUTD",
+   "license": "cc0",
+   "width": 960,
+   "height": 540
+  },
+  {
+   "key": "seed/dd3ee561-240f-4307-825a-ae30a1571e4a.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/T6W4P0LDDK.jpg",
+   "groups": [
+    "hero:beach"
+   ],
+   "title": "Sea Ocean",
+   "creator": "John O'Nolan",
+   "landing": "https://stocksnap.io/photo/sea-ocean-T6W4P0LDDK",
+   "license": "cc0",
+   "width": 960,
+   "height": 720
+  },
+  {
+   "key": "seed/0c876f8c-106a-47ea-a1a8-863e6b0c8535.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/SY36EEYR2L.jpg",
+   "groups": [
+    "hero:beach"
+   ],
+   "title": "Marinadelrey California",
+   "creator": "Jay Mantri",
+   "landing": "https://stocksnap.io/photo/marinadelrey-california-SY36EEYR2L",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/77b9a237-7b9b-4b11-a913-7535140c6d97.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/Q2LVDBS8L6.jpg",
+   "groups": [
+    "hero:beach"
+   ],
+   "title": "Nature Landscape",
+   "creator": "Ivars Krutainis",
+   "landing": "https://stocksnap.io/photo/nature-landscape-Q2LVDBS8L6",
+   "license": "cc0",
+   "width": 960,
+   "height": 641
+  },
+  {
+   "key": "seed/b3053e87-0e55-4b5a-94be-069a2ef70ad1.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/O16CWB2Q1Z.jpg",
+   "groups": [
+    "hero:beach"
+   ],
+   "title": "Beach Sand",
+   "creator": "Neil Thomas",
+   "landing": "https://stocksnap.io/photo/beach-sand-O16CWB2Q1Z",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/dceeaf70-8b85-43c4-93ef-1314d88662db.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/44K1LO9HCF.jpg",
+   "groups": [
+    "hero:pool"
+   ],
+   "title": "Architecture Houses",
+   "creator": "Jo%E3o%20Silas",
+   "landing": "https://stocksnap.io/photo/architecture-houses-44K1LO9HCF",
+   "license": "cc0",
+   "width": 960,
+   "height": 720
+  },
+  {
+   "key": "seed/0a15aa4c-9cef-4fc9-a9e0-b70b54264275.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/215EB03724.jpg",
+   "groups": [
+    "hero:pool"
+   ],
+   "title": "Pool Backyard",
+   "creator": "Jay Mantri",
+   "landing": "https://stocksnap.io/photo/pool-backyard-215EB03724",
+   "license": "cc0",
+   "width": 960,
+   "height": 636
+  },
+  {
+   "key": "seed/51e4a504-f972-4850-b2e2-427485b0e5c8.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/QXTYDSTQNM.jpg",
+   "groups": [
+    "hero:pool"
+   ],
+   "title": "Architecture Building",
+   "creator": "Chuttersnap",
+   "landing": "https://stocksnap.io/photo/architecture-building-QXTYDSTQNM",
+   "license": "cc0",
+   "width": 960,
+   "height": 720
+  },
+  {
+   "key": "seed/f5b52e39-71d8-41f5-b4d1-6a910a4a345f.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/953KI8H38O.jpg",
+   "groups": [
+    "hero:pool"
+   ],
+   "title": "Architecture Building",
+   "creator": "Chuttersnap",
+   "landing": "https://stocksnap.io/photo/architecture-building-953KI8H38O",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/b80e7093-89f0-49b8-ba5a-46a694b0d7ed.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/VFD9MDKCM6.jpg",
+   "groups": [
+    "hero:mountain"
+   ],
+   "title": "Wood Cabin",
+   "creator": "Lucas Allmann",
+   "landing": "https://stocksnap.io/photo/wood-cabin-VFD9MDKCM6",
+   "license": "cc0",
+   "width": 960,
+   "height": 641
+  },
+  {
+   "key": "seed/4ee93faa-9bdd-4438-98ca-139f75197ee8.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/7PBFL1ERJT.jpg",
+   "groups": [
+    "hero:mountain"
+   ],
+   "title": "Chalet Wood",
+   "creator": "Free Images",
+   "landing": "https://stocksnap.io/photo/chalet-wood-7PBFL1ERJT",
+   "license": "cc0",
+   "width": 960,
+   "height": 643
+  },
+  {
+   "key": "seed/6265a54c-0711-428c-b2f0-fb5a7ca2f737.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/AWRIAGMQHL.jpg",
+   "groups": [
+    "hero:lake"
+   ],
+   "title": "Nature Water",
+   "creator": "Paul Gilmore",
+   "landing": "https://stocksnap.io/photo/nature-water-AWRIAGMQHL",
+   "license": "cc0",
+   "width": 960,
+   "height": 540
+  },
+  {
+   "key": "seed/94777bad-7795-4bc9-8b0a-946868725f87.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/BJ0G4PQZSO.jpg",
+   "groups": [
+    "hero:lake"
+   ],
+   "title": "Ocean Sea",
+   "creator": "Ciprian Boiciuc",
+   "landing": "https://stocksnap.io/photo/ocean-sea-BJ0G4PQZSO",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/dbcc4f7b-8b20-4b36-812b-c74c5e6e11f6.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/CQW2EGOGCN.jpg",
+   "groups": [
+    "hero:lake"
+   ],
+   "title": "Nature Landscape",
+   "creator": "Shovy Rohman",
+   "landing": "https://stocksnap.io/photo/nature-landscape-CQW2EGOGCN",
+   "license": "cc0",
+   "width": 960,
+   "height": 540
+  },
+  {
+   "key": "seed/4e6fe2c6-a27e-498c-af4c-41dedb3d7ff9.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/0TG7GJS609.jpg",
+   "groups": [
+    "hero:lake"
+   ],
+   "title": "Lake Water",
+   "creator": "Adam Excell",
+   "landing": "https://stocksnap.io/photo/lake-water-0TG7GJS609",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/5520d39f-2db9-439e-b999-5b511d3c898b.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/SZV107G9MB.jpg",
+   "groups": [
+    "hero:lake"
+   ],
+   "title": "Water Lake",
+   "creator": "Alex Klopcic",
+   "landing": "https://stocksnap.io/photo/water-lake-SZV107G9MB",
+   "license": "cc0",
+   "width": 960,
+   "height": 551
+  },
+  {
+   "key": "seed/3a1de664-8277-486c-84da-dc03876e0451.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/VYZPVMCP85.jpg",
+   "groups": [
+    "hero:lake"
+   ],
+   "title": "Aerial View",
+   "creator": "Nathan Anderson",
+   "landing": "https://stocksnap.io/photo/aerial-view-VYZPVMCP85",
+   "license": "cc0",
+   "width": 960,
+   "height": 664
+  },
+  {
+   "key": "seed/ffd76856-eb66-40cd-a9b5-8d6e2348b2a3.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/ID8Y0UFQXP.jpg",
+   "groups": [
+    "hero:forest"
+   ],
+   "title": "House Home",
+   "creator": "Markus Spiske",
+   "landing": "https://stocksnap.io/photo/house-home-ID8Y0UFQXP",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/9563c8d1-bc93-4269-a035-45ae896dfc67.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/TC1VEFJ1O7.jpg",
+   "groups": [
+    "hero:forest"
+   ],
+   "title": "Antique Building",
+   "creator": "Marko Tabak",
+   "landing": "https://stocksnap.io/photo/antique-building-TC1VEFJ1O7",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/23de6645-847d-4403-8897-c2b74bc5e205.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/OXBTPHEYTH.jpg",
+   "groups": [
+    "hero:forest"
+   ],
+   "title": "House Home",
+   "creator": "Freestocks.org",
+   "landing": "https://stocksnap.io/photo/house-home-OXBTPHEYTH",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/16736abb-0173-4605-996f-1a4d46b2b30f.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/OPXVKL3DBA.jpg",
+   "groups": [
+    "hero:forest"
+   ],
+   "title": "Nature Landscape",
+   "creator": "Ales Krivec",
+   "landing": "https://stocksnap.io/photo/nature-landscape-OPXVKL3DBA",
+   "license": "cc0",
+   "width": 960,
+   "height": 641
+  },
+  {
+   "key": "seed/c8486f82-e14a-46fc-83e1-e33cb373e953.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/ELSYET4O4S.jpg",
+   "groups": [
+    "hero:forest"
+   ],
+   "title": "Aerial Fog",
+   "creator": "Nathan Anderson",
+   "landing": "https://stocksnap.io/photo/aerial-fog-ELSYET4O4S",
+   "license": "cc0",
+   "width": 960,
+   "height": 588
+  },
+  {
+   "key": "seed/40526f5e-1376-4edd-9aa0-c9e919f38a3f.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/FC9611A985.jpg",
+   "groups": [
+    "hero:countryside"
+   ],
+   "title": "House Old",
+   "creator": "Patrick Hendry",
+   "landing": "https://stocksnap.io/photo/house-old-FC9611A985",
+   "license": "cc0",
+   "width": 960,
+   "height": 720
+  },
+  {
+   "key": "seed/762ddf8d-0db4-49e5-afb5-02bcc63e2bc2.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/8C9C712FC8.jpg",
+   "groups": [
+    "hero:countryside"
+   ],
+   "title": "Canal River",
+   "creator": "Little Visuals",
+   "landing": "https://stocksnap.io/photo/canal-river-8C9C712FC8",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/478a5d9e-4ba9-488c-bcb0-9f385bc783d7.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/DMIAKMULQH.jpg",
+   "groups": [
+    "hero:countryside"
+   ],
+   "title": "African Hut",
+   "creator": "World Travel Adventures",
+   "landing": "https://stocksnap.io/photo/african-hut-DMIAKMULQH",
+   "license": "cc0",
+   "width": 960,
+   "height": 720
+  },
+  {
+   "key": "seed/e8e1c62d-df62-4810-95c3-e3aaa49ffb93.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/SNXRLLEQYS.jpg",
+   "groups": [
+    "hero:countryside"
+   ],
+   "title": "African Hut",
+   "creator": "World Travel Adventures",
+   "landing": "https://stocksnap.io/photo/african-hut-SNXRLLEQYS",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/6b72d548-5457-4720-acea-4cfaab337d7a.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/EJ9K0OTJ6V.jpg",
+   "groups": [
+    "hero:city"
+   ],
+   "title": "Apartment Building",
+   "creator": "Roman Kraft",
+   "landing": "https://stocksnap.io/photo/apartment-building-EJ9K0OTJ6V",
+   "license": "cc0",
+   "width": 960,
+   "height": 641
+  },
+  {
+   "key": "seed/af4aac75-51f2-4ab5-bd6f-019f0bd017aa.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/DRQNG2O5WV.jpg",
+   "groups": [
+    "hero:city"
+   ],
+   "title": "Building Condo",
+   "creator": "Caspar Rubin",
+   "landing": "https://stocksnap.io/photo/building-condo-DRQNG2O5WV",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/61bdeee6-35ea-48f4-afd0-9d4ad0a58ea0.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/UF9ANXUWLL.jpg",
+   "groups": [
+    "hero:city"
+   ],
+   "title": "Building Architecture",
+   "creator": "Dmitri Popov",
+   "landing": "https://stocksnap.io/photo/building-architecture-UF9ANXUWLL",
+   "license": "cc0",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "key": "seed/efb00d2d-f5b0-4d19-adcd-e57989f15bca.jpg",
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/7S3EZPGYWY.jpg",
+   "groups": [
+    "hero:city"
+   ],
+   "title": "Building Architecture",
+   "creator": "Dmitri Popov",
+   "landing": "https://stocksnap.io/photo/building-architecture-7S3EZPGYWY",
+   "license": "cc0",
+   "width": 960,
+   "height": 638
+  }
+ ]
+}

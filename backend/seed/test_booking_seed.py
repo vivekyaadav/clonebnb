@@ -5,7 +5,7 @@ from pathlib import Path
 
 from sqlalchemy import func, select
 
-from seed.generate import generate
+from seed.generate import generate, generate_extra
 from shared.db import Database
 from shared.events import EventEnvelope
 from shared.migrations import upgrade_to_head
@@ -15,33 +15,13 @@ BOOKING_INI = Path(__file__).resolve().parents[1] / "services/booking/alembic.in
 
 def test_booking_seed(tmp_path):
     from seed import booking as booking_seed
-    from services.booking.app.listing_events import apply_property_event
     from services.booking.app.models import BookedNight, Booking, Outbox
 
     path = str(tmp_path / "bookings.db")
     upgrade_to_head(BOOKING_INI, path)
     db = Database(path)
     data = generate()
-    with db.write() as s:
-        for li in data.listings:
-            env = EventEnvelope(
-                event_type="listing.created",
-                aggregate_id=li.id,
-                version=1,
-                payload={
-                    "listing_id": li.id,
-                    "host_id": li.host_id,
-                    "title": li.title,
-                    "price_per_night": li.price_per_night,
-                    "cleaning_fee": li.cleaning_fee,
-                    "max_guests": li.max_guests,
-                    "min_nights": li.min_nights,
-                    "status": "published",
-                    "photos": [],
-                },
-            )
-            apply_property_event(s, env.model_dump(mode="json"))
-
+    _apply_created(db, data.listings)
     booking_seed.run(db)
     booking_seed.run(db)  # idempotent
     reviews = [r for li in data.listings for r in li.reviews]
@@ -82,3 +62,42 @@ def test_booking_seed(tmp_path):
         nights = s.scalar(select(func.count()).select_from(BookedNight))
         assert nights == sum(b.nights for b in s.scalars(select(Booking)))
     db.dispose()
+
+    # Extra homes: once their snapshots arrive, their reviews get completed stays too.
+    extra = generate_extra()
+    _apply_created(db, extra)
+    with db.read() as s:
+        events_before = s.scalar(select(func.count()).select_from(Outbox))
+    booking_seed.run_extra_stays(db)
+    booking_seed.run_extra_stays(db)  # idempotent
+    with db.read() as s:
+        stays = set(
+            s.scalars(select(Booking.id).where(Booking.listing_id.in_([li.id for li in extra])))
+        )
+        assert stays == {r.booking_id for li in extra for r in li.reviews}
+        assert s.scalar(select(func.count()).select_from(Outbox)) == events_before  # history only
+
+
+def _apply_created(db: Database, listings) -> None:
+    """listing.created for each listing, through the booking consumer's real handler."""
+    from services.booking.app.listing_events import apply_property_event
+
+    with db.write() as s:
+        for li in listings:
+            env = EventEnvelope(
+                event_type="listing.created",
+                aggregate_id=li.id,
+                version=1,
+                payload={
+                    "listing_id": li.id,
+                    "host_id": li.host_id,
+                    "title": li.title,
+                    "price_per_night": li.price_per_night,
+                    "cleaning_fee": li.cleaning_fee,
+                    "max_guests": li.max_guests,
+                    "min_nights": li.min_nights,
+                    "status": "published",
+                    "photos": [],
+                },
+            )
+            apply_property_event(s, env.model_dump(mode="json"))

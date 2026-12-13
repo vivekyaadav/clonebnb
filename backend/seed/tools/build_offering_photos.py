@@ -37,37 +37,55 @@ REJECT = re.compile(
 OUT = Path(__file__).resolve().parents[1] / "offering_photos.json"
 
 
-def main() -> None:
-    seen: set[str] = set()
+def fetch(
+    queries: dict[str, list[str]],
+    per_group: int,
+    key_prefix: str,
+    reject: re.Pattern[str],
+    exclude: set[str] = frozenset(),
+    pages: int = 1,
+) -> list[dict]:
+    """Up to `per_group` landscape CC0 StockSnap photos per group, in seed-manifest format.
+    `exclude` holds Openverse ids already used elsewhere (never picked twice)."""
+    seen = set(exclude)
     photos = []
     # IPv4 only: Docker's default network has no IPv6 route.
     transport = httpx.HTTPTransport(local_address="0.0.0.0", retries=3)
     with httpx.Client(
         timeout=30, transport=transport, headers={"User-Agent": "clonebnb-seed-tool"}
     ) as client:
-        for group, queries in QUERIES.items():
+        for group, group_queries in queries.items():
             taken = 0
-            for q in queries:
-                if taken >= PER_GROUP:
+            for q, page in ((q, pg) for q in group_queries for pg in range(1, pages + 1)):
+                if taken >= per_group:
                     break
                 r = client.get(
-                    API, params={"q": q, "source": "stocksnap", "license": "cc0", "page_size": 20}
+                    API,
+                    params={
+                        "q": q,
+                        "source": "stocksnap",
+                        "license": "cc0",
+                        "page_size": 20,
+                        "page": page,
+                    },
                 )
+                if r.status_code == 400:  # past the last page
+                    continue
                 r.raise_for_status()
                 for item in r.json()["results"]:
                     w, h = item["width"] or 0, item["height"] or 1
                     if (
                         item["id"] in seen
                         or w < h
-                        or taken >= PER_GROUP
-                        or REJECT.search(item["title"] or "")
+                        or taken >= per_group
+                        or reject.search(item["title"] or "")
                     ):
                         continue
                     seen.add(item["id"])
                     taken += 1
                     photos.append(
                         {
-                            "key": f"seed/offerings/{item['id']}.jpg",
+                            "key": f"{key_prefix}{item['id']}.jpg",
                             "url": item["url"],
                             "groups": [group],
                             "title": item["title"],
@@ -80,13 +98,21 @@ def main() -> None:
                     )
                 time.sleep(3.5)  # stay well under the anonymous rate limit
             print(f"{group}: {taken}")
+    return photos
+
+
+def write_manifest(out: Path, photos: list[dict]) -> None:
     manifest = {
         "source": "StockSnap.io via Openverse (api.openverse.org)",
         "license": "CC0 1.0 — no attribution required; credits kept anyway",
         "photos": photos,
     }
-    OUT.write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n")
-    print(f"wrote {len(photos)} photos to {OUT}")
+    out.write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n")
+    print(f"wrote {len(photos)} photos to {out}")
+
+
+def main() -> None:
+    write_manifest(OUT, fetch(QUERIES, PER_GROUP, "seed/offerings/", REJECT))
 
 
 if __name__ == "__main__":

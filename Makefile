@@ -54,8 +54,10 @@ garage-init: ## (Re)run the idempotent Garage bucket/key bootstrap
 seed: ## Seed demo data; each service seeds only its own database
 	$(DC) exec -T property python -m seed property
 	$(DC) exec -T property python -m seed offerings
+	$(DC) exec -T property python -m seed extra-homes
 	$(DC) exec -T booking python -m seed booking
 	$(DC) exec -T booking python -m seed booking-extras
+	$(DC) exec -T booking python -m seed extra-stays
 
 reset-data: ## Wipe databases, Kafka and Elasticsearch (keeps photos), then start + seed (asks first)
 	@read -p "Delete clonebnb databases, Kafka and ES data (photos are kept)? [y/N] " a && [ "$$a" = y ]

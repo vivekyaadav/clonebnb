@@ -5,8 +5,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 SEED = Path(__file__).resolve().parents[1]
-# homes, then experiences and services
-MANIFESTS = [SEED / "photos.json", SEED / "offering_photos.json"]
+# homes, the extra homes' covers, then experiences and services
+MANIFESTS = [SEED / "photos.json", SEED / "photos_extra.json", SEED / "offering_photos.json"]
 # Repo root on the host; "/" in the test container, where compose mounts docs/ at /docs.
 OUT = ROOT / "docs/CREDITS.md"
 
@@ -19,7 +19,7 @@ def render() -> str:
         "# Photo credits",
         "",
         f"All {len(photos)} seed photos: {data['source']}. License: {data['license']}.",
-        "Generated from `backend/seed/photos.json` and `backend/seed/offering_photos.json`",
+        "Generated from `backend/seed/photos.json`, `photos_extra.json` and `offering_photos.json`",
         "by `python -m seed.tools.write_credits`.",
         "",
         "| # | Title | Creator | Source image URL | Source page | License |",

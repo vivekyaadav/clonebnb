@@ -32,6 +32,18 @@ def seed_users_events(db: Database) -> None:
     property_seed.backfill_user_events(db)
 
 
+def seed_extra_homes(db: Database) -> None:
+    from seed import property as property_seed
+
+    property_seed.run_extra_homes(db)
+
+
+def seed_extra_stays(db: Database) -> None:
+    from seed import booking as booking_seed
+
+    booking_seed.run_extra_stays(db)
+
+
 def seed_offerings(db: Database) -> None:
     from seed import offerings
 
@@ -52,6 +64,9 @@ SEEDERS = {
     "booking-extras": ("services.booking.app.settings", seed_booking_extras),
     # Experiences and services, added to an already seeded properties.db (idempotent):
     "offerings": ("services.property.app.settings", seed_offerings),
+    # 30 more homes for an already seeded catalogue (both idempotent; property first):
+    "extra-homes": ("services.property.app.settings", seed_extra_homes),
+    "extra-stays": ("services.booking.app.settings", seed_extra_stays),
 }
 
 

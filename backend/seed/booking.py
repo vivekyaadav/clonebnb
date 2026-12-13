@@ -20,7 +20,7 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import func, select
 
-from seed.generate import SEED, generate
+from seed.generate import SEED, SeedListing, generate, generate_extra
 from services.booking.app.clock import today_ist
 from services.booking.app.models import BookedNight, Booking, ListingSnapshot, Payment
 from services.booking.app.pricing import price_stay
@@ -53,12 +53,13 @@ def wait_for_snapshots(db: Database, listing_ids: set[str], timeout: float = WAI
         time.sleep(2)
 
 
-def seed_past_stays(db: Database) -> int:
+def seed_past_stays(db: Database, listings: list[SeedListing] | None = None) -> int:
+    """Completed bookings behind the reviews of `listings` (default: the base catalogue)."""
     data = generate()
     names = {u.id: u.name for u in data.users}
     n = 0
     with db.write() as s:
-        for listing in data.listings:
+        for listing in data.listings if listings is None else listings:
             snap = s.get(ListingSnapshot, listing.id)
             for r in listing.reviews:
                 nights = (r.check_out - r.check_in).days
@@ -150,3 +151,16 @@ def run(db: Database) -> None:
     past = seed_past_stays(db)
     future = seed_future_stays(db)
     log.info("seeded %d completed past stays and %d upcoming bookings", past, future)
+
+
+def run_extra_stays(db: Database) -> None:
+    """Past stays behind the extra homes' reviews (after python -m seed extra-homes).
+    Waits until the booking consumer has their listing snapshots; idempotent."""
+    extra = generate_extra()
+    wait_for_snapshots(db, {li.id for li in extra})
+    first = next(r.booking_id for li in extra for r in li.reviews)
+    with db.read() as s:
+        if s.get(Booking, first) is not None:
+            log.info("extra homes' past stays already seeded, skipping")
+            return
+    log.info("seeded %d completed past stays for the extra homes", seed_past_stays(db, extra))
