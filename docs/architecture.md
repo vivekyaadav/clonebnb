@@ -1,6 +1,6 @@
 # Architecture
 
-Rendered diagrams: [system and hosting](diagrams/architecture.png) and
+Rendered diagrams: [system and hosting](diagrams/architecture.png),
 [event flow](diagrams/events.png) and [caching / image CDN](diagrams/caching.png)
 (sources in [diagrams/](diagrams/)).
 
