@@ -47,6 +47,9 @@ class User(Base):
     is_superhost: Mapped[bool] = mapped_column(default=False)
     host_since: Mapped[date | None] = mapped_column(Date)
     bio: Mapped[str | None] = mapped_column(Text)
+    # Google account id ("sub") for users who signed in with Google; NULL for the
+    # seeded demo accounts, which are the only ones the demo login may use.
+    google_sub: Mapped[str | None] = mapped_column(String(255), unique=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 
 

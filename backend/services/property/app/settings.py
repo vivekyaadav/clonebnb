@@ -26,6 +26,14 @@ class Settings(DatabaseSettings):
     # Auth cookie: Secure only when served over HTTPS (behind Cloudflare in production).
     auth_cookie_secure: bool = False
 
+    # Google sign-in (OAuth 2.0 / OpenID Connect). Off unless both are set.
+    google_client_id: str = ""
+    google_client_secret: str = ""
+
+    @property
+    def google_enabled(self) -> bool:
+        return bool(self.google_client_id and self.google_client_secret)
+
 
 @lru_cache
 def get_settings() -> Settings:

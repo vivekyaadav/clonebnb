@@ -1,6 +1,9 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect } from "react";
+
+import { useToast } from "@/components/notifications/Toaster";
 
 import { CategoryBar } from "@/components/explore/CategoryBar";
 import { GUTTER } from "@/components/explore/grid";
@@ -19,7 +22,17 @@ import { HomeRows } from "./HomeRows";
  */
 export function Explore() {
   const sp = useSearchParams();
-  if (sp.toString() === "") {
+  const router = useRouter();
+  const toast = useToast();
+  const loginError = sp.get("login_error");
+  // Google sign-in failed or was cancelled: say so once and clean up the URL.
+  useEffect(() => {
+    if (!loginError) return;
+    toast.show({ title: "Couldn't sign in with Google", body: "Please try again, or use a demo account." });
+    router.replace("/", { scroll: false });
+  }, [loginError, router, toast]);
+
+  if ([...sp.keys()].every((k) => k === "login_error")) {
     return (
       <>
         <HomeHeader />

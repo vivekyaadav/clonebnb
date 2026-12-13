@@ -180,7 +180,7 @@ def list_reviews(
 
 
 # ---------------------------------------------------------------- demo auth
-def _cookie_secure(request: Request, settings: Settings) -> bool:
+def cookie_secure(request: Request, settings: Settings) -> bool:
     """Secure behind HTTPS (Cloudflare -> gateway forwards X-Forwarded-Proto=https and
     uvicorn's --proxy-headers applies it), plain-HTTP dev still works."""
     return settings.auth_cookie_secure or request.url.scheme == "https"
@@ -189,7 +189,11 @@ def _cookie_secure(request: Request, settings: Settings) -> bool:
 @router.get("/auth/demo-users", response_model=list[s.UserPublic], tags=["auth"])
 def demo_users(db: DB):
     """Seeded accounts shown in the 'log in as' picker (auth is mocked)."""
-    return db.scalars(select(m.User).order_by(m.User.is_host.desc(), m.User.name)).all()
+    return db.scalars(
+        select(m.User)
+        .where(m.User.google_sub.is_(None))  # real Google accounts are never listed
+        .order_by(m.User.is_host.desc(), m.User.name)
+    ).all()
 
 
 @router.post("/auth/demo-login", response_model=s.LoginResponse, tags=["auth"])
@@ -201,8 +205,16 @@ def demo_login(
     settings: Annotated[Settings, Depends(get_settings)],
 ):
     user = db.get(m.User, body.user_id)
-    if user is None:
+    # Only seeded demo accounts: real (Google) accounts need their own sign-in.
+    if user is None or user.google_sub is not None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Unknown demo user")
+    token = start_session(response, request, settings, user)
+    return {"access_token": token, "user": user}
+
+
+def start_session(response: Response, request: Request, settings: Settings, user: m.User) -> str:
+    """Issue the JWT for `user` and set it as the session cookie. Shared by demo and
+    Google sign-in, so every service sees the same kind of session either way."""
     roles = [Role.GUEST, Role.HOST] if user.is_host else [Role.GUEST]
     token = issue_token(settings, user_id=user.id, name=user.name, roles=roles)
     # HttpOnly cookie: every service behind the gateway (same origin) receives it,
@@ -213,10 +225,10 @@ def demo_login(
         max_age=settings.jwt_ttl_seconds,
         httponly=True,
         samesite="lax",
-        secure=_cookie_secure(request, settings),
+        secure=cookie_secure(request, settings),
         path="/",
     )
-    return {"access_token": token, "user": user}
+    return token
 
 
 @router.post("/auth/logout", status_code=status.HTTP_204_NO_CONTENT, tags=["auth"])
@@ -228,7 +240,7 @@ def logout(
         path="/",
         httponly=True,
         samesite="lax",
-        secure=_cookie_secure(request, settings),
+        secure=cookie_secure(request, settings),
     )
 
 

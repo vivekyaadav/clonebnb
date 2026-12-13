@@ -193,6 +193,7 @@ export const api = {
   reviews: (id: string, cursor?: string | null, limit = 10) =>
     request<Page<Review>>(`/property/listings/${id}/reviews${qs({ cursor, limit })}`),
   demoUsers: () => request<UserPublic[]>("/property/auth/demo-users"),
+  authProviders: () => request<{ google: boolean; demo: boolean }>("/property/auth/providers"),
   demoLogin: (userId: string) =>
     request<{ user: UserPublic }>("/property/auth/demo-login", {
       method: "POST",
