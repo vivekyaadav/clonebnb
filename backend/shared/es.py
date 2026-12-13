@@ -64,9 +64,10 @@ def index_body(replicas: int) -> dict:
 
 async def ensure_index(
     client: httpx.AsyncClient, *, index: str = INDEX, alias: str = ALIAS, replicas: int = 0
-) -> None:
+) -> bool:
     """Create `index` with the mapping and point `alias` at it. Idempotent and safe
-    to race (two workers starting at once)."""
+    to race (two workers starting at once). Returns True if this call created the index."""
+    created = False
     r = await client.head(f"/{index}")
     if r.status_code == 404:
         r = await client.put(f"/{index}", json=index_body(replicas))
@@ -74,6 +75,7 @@ async def ensure_index(
             pass  # someone else created it first
         else:
             r.raise_for_status()
+            created = True
             log.info("created index %s", index)
     else:
         r.raise_for_status()
@@ -84,3 +86,4 @@ async def ensure_index(
         )
         r.raise_for_status()
         log.info("alias %s -> %s", alias, index)
+    return created

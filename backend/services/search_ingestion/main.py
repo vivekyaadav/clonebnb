@@ -9,7 +9,10 @@ Per message:
 
 At-least-once delivery + version-guarded scripts = idempotent, ordered indexing.
 The consumer group is tied to the index version: a new index (listings_v2) gets a
-new group and therefore replays the topics from the beginning.
+new group and therefore replays the topics from the beginning. If the worker finds
+the index missing (for example a fresh, empty ES cluster after switching to the
+`full` profile) it creates it and rewinds its group to the start, so the
+index is rebuilt from the event log. Topics keep events forever for this reason.
 """
 
 import asyncio
@@ -18,7 +21,7 @@ import logging
 from typing import Any
 
 import httpx
-from aiokafka import AIOKafkaConsumer
+from aiokafka import AIOKafkaConsumer, ConsumerRebalanceListener
 
 from shared.config import BaseServiceSettings
 from shared.es import ALIAS, INDEX, ensure_index
@@ -87,18 +90,36 @@ class Ingestor:
         await self.dlq.publish(f"{topic}.dlq", key, value)
 
 
-async def bootstrap_index(client: httpx.AsyncClient, settings: Settings) -> None:
-    """Create index + alias, waiting for ES to come up."""
+class RewindOnAssign(ConsumerRebalanceListener):
+    """Seeks every partition assigned to this worker back to the beginning. Active
+    only in a process that just created the index, to rebuild it from the event log.
+    A repeated rewind (reconnect, rebalance) only re-applies events, which the
+    version guards turn into no-ops."""
+
+    def __init__(self, consumer: AIOKafkaConsumer, active: bool):
+        self.consumer = consumer
+        self.active = active
+
+    async def on_partitions_revoked(self, revoked) -> None:
+        pass
+
+    async def on_partitions_assigned(self, assigned) -> None:
+        if self.active and assigned:
+            log.info("index was empty: replaying %d partitions from the start", len(assigned))
+            await self.consumer.seek_to_beginning(*assigned)
+
+
+async def bootstrap_index(client: httpx.AsyncClient, settings: Settings) -> bool:
+    """Create index + alias, waiting for ES to come up. True if the index was new."""
     backoff = 1.0
     while True:
         try:
-            await ensure_index(
+            return await ensure_index(
                 client,
                 index=settings.es_index,
                 alias=settings.es_alias,
                 replicas=settings.es_replicas,
             )
-            return
         except httpx.HTTPError as exc:
             log.warning("waiting for Elasticsearch (%s)", exc)
             await asyncio.sleep(backoff)
@@ -107,18 +128,19 @@ async def bootstrap_index(client: httpx.AsyncClient, settings: Settings) -> None
 
 async def run(settings: Settings) -> None:
     async with httpx.AsyncClient(base_url=settings.elasticsearch_url, timeout=10) as es:
-        await bootstrap_index(es, settings)
+        rewind = await bootstrap_index(es, settings)
         dlq = KafkaPublisher(settings.kafka_bootstrap)
         ingestor = Ingestor(Indexer(es, index=settings.es_alias), dlq)
         backoff = 1.0
         while True:
             consumer = AIOKafkaConsumer(
-                *TOPICS,
                 bootstrap_servers=settings.kafka_bootstrap,
                 group_id=settings.consumer_group,
                 enable_auto_commit=False,  # commit only after the ES write
                 auto_offset_reset="earliest",
             )
+            listener = RewindOnAssign(consumer, rewind)
+            consumer.subscribe(TOPICS, listener=listener)
             started = False
             try:
                 await consumer.start()

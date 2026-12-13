@@ -48,8 +48,9 @@ async def es_index():
     suffix = uuid.uuid4().hex[:8]
     index, alias = f"listings_test_{suffix}", f"listings_test_alias_{suffix}"
     async with httpx.AsyncClient(base_url=ES, timeout=10) as es:
-        await ensure_index(es, index=index, alias=alias, replicas=0)
-        await ensure_index(es, index=index, alias=alias, replicas=0)  # idempotent
+        assert await ensure_index(es, index=index, alias=alias, replicas=0) is True
+        # idempotent; False tells the worker not to replay the topics
+        assert await ensure_index(es, index=index, alias=alias, replicas=0) is False
         yield es, alias
         await es.delete(f"/{index}")
 

@@ -178,6 +178,9 @@ services:
         for t in property-events booking-events property-events.dlq booking-events.dlq; do
           /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists \
             --topic "$$t" --partitions 3 --replication-factor 1
+          # Keep events forever: the search index is rebuilt by replaying them.
+          /opt/kafka/bin/kafka-configs.sh --bootstrap-server kafka:9092 --alter \
+            --entity-type topics --entity-name "$$t" --add-config retention.ms=-1
         done
         /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list
 

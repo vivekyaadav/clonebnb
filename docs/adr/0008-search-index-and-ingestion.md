@@ -12,6 +12,10 @@ must be idempotent and must ignore stale data.
   the alias `listings`. A mapping change builds `listings_v2` with a new consumer group (the
   group name includes the index name), so it replays the topics from the start. When it
   catches up, the alias is switched in one step.
+  - **Rebuild on an empty cluster.** If the worker starts and has to create the index (a
+    fresh cluster, for example after switching to the 3-node `full` profile), it seeks its
+    group back to the start of every partition and replays the topics. The event topics
+    keep events forever (`retention.ms=-1`) so this always rebuilds the whole index.
   - The mapping is `dynamic: strict`.
   - Filterable attributes are `keyword` fields; city and state also have a `.text` subfield
     for free-text search.
