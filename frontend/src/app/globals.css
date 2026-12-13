@@ -38,7 +38,17 @@ body {
   }
 }
 
-/* Stay calendar (react-day-picker, unstyled + these rules) */
+/* Stay calendar (react-day-picker, unstyled + these rules).
+   react-day-picker 10 only adds range-start/end once both dates exist, so a lone
+   check-in is styled through the plain "selected" class (overridden below for ranges). */
+.rdp-selected button {
+  background: #222;
+  color: #fff !important;
+}
+.dark .rdp-selected button {
+  background: #ececec;
+  color: #121212 !important;
+}
 .rdp-booked .rdp-day_button,
 .rdp-booked button {
   text-decoration: line-through;
@@ -49,7 +59,8 @@ body {
 }
 .rdp-range-middle button {
   border-radius: 0;
-  color: #222;
+  background: transparent;
+  color: #222 !important;
 }
 .rdp-range-start,
 .rdp-range-end {
@@ -76,7 +87,8 @@ body {
   background: rgb(39 39 42);
 }
 .dark .rdp-range-middle button {
-  color: #ececec;
+  background: transparent;
+  color: #ececec !important;
 }
 .dark .rdp-range-start {
   background: linear-gradient(to right, transparent 50%, rgb(39 39 42) 50%);
@@ -91,6 +103,32 @@ body {
 .dark .rdp-range-end button {
   background: #ececec;
   color: #121212 !important;
+}
+
+/* Hidden padding cells (the previous month's days) never show range colours. */
+.rdp-range-start[data-hidden],
+.rdp-range-middle[data-hidden],
+.rdp-range-end[data-hidden],
+.dark .rdp-range-start[data-hidden],
+.dark .rdp-range-middle[data-hidden],
+.dark .rdp-range-end[data-hidden] {
+  background: none;
+}
+
+/* Expanded search: each dropdown panel fades in as the active segment changes. */
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.animate-panel-in {
+  animation: panel-in 0.25s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-panel-in {
+    animation: none;
+  }
 }
 
 /* MapLibre's built-in controls (zoom buttons, attribution) in dark mode. The extra

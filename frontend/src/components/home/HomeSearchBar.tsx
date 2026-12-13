@@ -9,7 +9,7 @@ import { orAnywhere } from "@/lib/search-api";
 
 const SEGMENTS: { id: Segment; label: string; hint: string }[] = [
   { id: "where", label: "Where", hint: "Search destinations" },
-  { id: "checkin", label: "When", hint: "Add dates" },
+  { id: "when", label: "When", hint: "Add dates" },
   { id: "who", label: "Who", hint: "Add guests" },
 ];
 

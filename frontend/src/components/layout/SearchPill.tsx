@@ -21,7 +21,7 @@ function Pill({ labels, onOpen }: { labels: Labels; onOpen?: (s: Segment) => voi
         <span className="truncate">{labels.where ?? "Anywhere"}</span>
       </button>
       <span className="h-6 w-px bg-zinc-300 dark:bg-zinc-600" />
-      <button type="button" onClick={() => onOpen?.("checkin")} className={part}>
+      <button type="button" onClick={() => onOpen?.("when")} className={part}>
         {labels.dates ?? "Anytime"}
       </button>
       <span className="h-6 w-px bg-zinc-300 dark:bg-zinc-600" />

@@ -94,7 +94,7 @@ export function StayCalendar({
           "mx-auto flex h-11 w-11 items-center justify-center rounded-full font-semibold hover:border hover:border-zinc-900 dark:hover:border-zinc-100 disabled:cursor-default disabled:font-normal disabled:hover:border-0",
         today: "underline",
         disabled: "text-zinc-300 dark:text-zinc-600",
-        selected: "",
+        selected: "rdp-selected",
         range_start: "rdp-range-start",
         range_end: "rdp-range-end",
         range_middle: "rdp-range-middle",

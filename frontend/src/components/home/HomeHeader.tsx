@@ -38,7 +38,9 @@ export function HomeHeader() {
   // moves the page (no layout shift, and scroll anchoring can't bounce the state).
   return (
     <>
-    <header className="sticky top-0 z-30 md:fixed md:inset-x-0 border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+    <header
+      data-home-expanded={compact ? undefined : ""}
+      className="sticky top-0 z-30 md:fixed md:inset-x-0 border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
       {/* Airbnb's soft gray hero band, faded out in the compact state */}
       <div
         aria-hidden
