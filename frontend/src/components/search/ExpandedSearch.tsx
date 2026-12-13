@@ -80,8 +80,9 @@ export function ExpandedSearch({
     if (segment === "where") whereInput.current?.focus();
   }, [segment]);
 
-  const seg = (s: Segment) =>
-    `relative z-10 flex h-full min-w-0 flex-col justify-center rounded-full px-8 text-left text-sm transition-colors duration-200 ${
+  // `layout` defaults to a stacked label + value; Who lays its text and the Search button in a row.
+  const seg = (s: Segment, layout = "flex-col justify-center px-8") =>
+    `relative z-10 flex h-full min-w-0 rounded-full text-left text-sm transition-colors duration-200 ${layout} ${
       segment === s ? "" : segment ? "hover:bg-zinc-300/60 dark:hover:bg-zinc-700" : "hover:bg-zinc-100 dark:hover:bg-zinc-800"
     }`;
   const clear = (p: Partial<SearchDraft>, right = "right-3") => (
@@ -157,7 +158,7 @@ export function ExpandedSearch({
           </button>
           <div
             ref={(el) => void (segRefs.current.who = el)}
-            className={`${seg("who")} !flex-row items-center justify-between !pr-2`}
+            className={seg("who", "flex-row items-center justify-between gap-2 pl-8 pr-2")}
             onClick={() => setSegment("who")}
           >
             <span className="min-w-0">
