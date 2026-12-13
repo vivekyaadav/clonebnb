@@ -39,7 +39,7 @@ export function AccountMenuItems({ onDone, onLogin }: { onDone: () => void; onLo
         </>
       )}
       <hr className="my-2 border-zinc-200 dark:border-zinc-800" />
-      <Link href="/host" className={ITEM} onClick={onDone}>clonebnb your home</Link>
+      <Link href="/host" className={ITEM} onClick={onDone}>{me?.is_host ? "Switch to hosting" : "Become a host"}</Link>
       <div className="flex items-center justify-between gap-4 px-4 py-2 text-sm">
         <span>Appearance</span>
         <span className="w-32">
@@ -80,7 +80,7 @@ export function UserMenu() {
         href="/host"
         className="hidden rounded-full px-4 py-3 text-sm font-medium hover:bg-zinc-100 min-[950px]:block dark:hover:bg-zinc-800"
       >
-        clonebnb your home
+        {me?.is_host ? "Switch to hosting" : "Become a host"}
       </Link>
       <button aria-label="Language and currency" title="English (IN) · ₹ INR" className="hidden rounded-full p-3 hover:bg-zinc-100 min-[950px]:block dark:hover:bg-zinc-800">
         <Globe size={18} />

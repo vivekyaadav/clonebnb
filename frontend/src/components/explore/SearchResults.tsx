@@ -124,6 +124,14 @@ export function SearchResults() {
           desktopMap ? "md:sticky md:top-[180px] md:z-0 md:block md:h-[calc(100vh-200px)]" : "md:hidden"
         }`}
       >
+        {/* Desktop: collapse the map into a full-width list (Airbnb's map-corner button) */}
+        <button
+          type="button"
+          onClick={() => setDesktopMap(false)}
+          className="absolute left-4 top-4 z-10 hidden h-10 items-center gap-2 rounded-lg bg-white px-3 text-sm font-semibold text-zinc-900 shadow-md hover:bg-zinc-50 md:flex dark:bg-zinc-900 dark:text-zinc-100 dark:shadow-black/50 dark:ring-1 dark:ring-zinc-700 dark:hover:bg-zinc-800"
+        >
+          <List size={16} /> <span className="hidden min-[1280px]:inline">Show list</span>
+        </button>
         <ResultsMap
           listings={listings}
           hoveredId={hoveredId}
@@ -140,13 +148,15 @@ export function SearchResults() {
       >
         {mobileMap ? <>Show list <List size={16} /></> : <>Show map <MapIcon size={16} /></>}
       </button>
-      <button
-        type="button"
-        onClick={() => setDesktopMap((v) => !v)}
-        className="fixed bottom-10 left-1/2 z-30 hidden -translate-x-1/2 items-center gap-2 rounded-full bg-zinc-900 px-5 py-3.5 text-sm font-semibold text-white shadow-lg hover:scale-105 md:flex dark:bg-zinc-100 dark:text-zinc-900"
-      >
-        {desktopMap ? <>Show list <List size={16} /></> : <>Show map <MapIcon size={16} /></>}
-      </button>
+      {!desktopMap && (
+        <button
+          type="button"
+          onClick={() => setDesktopMap(true)}
+          className="fixed bottom-10 left-1/2 z-30 hidden -translate-x-1/2 items-center gap-2 rounded-full bg-zinc-900 px-5 py-3.5 text-sm font-semibold text-white shadow-lg hover:scale-105 md:flex dark:bg-zinc-100 dark:text-zinc-900"
+        >
+          Show map <MapIcon size={16} />
+        </button>
+      )}
     </div>
   );
 }

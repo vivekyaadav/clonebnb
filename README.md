@@ -12,10 +12,13 @@ To try a failed payment, use a card number ending in `0002`; any other number is
 
 ## Features
 
+- **Home:** Airbnb's current layout. Homes / Experiences / Services tabs and a large
+  Where / Check in / Check out / Who bar that collapses into the compact pill on scroll.
+  Below are destination rows ("Popular homes in Maharashtra ›") that scroll sideways.
 - **Explore and search:** category row, sticky search pill that expands into where / dates
   (two-month range picker) / guests, and a filters modal (price histogram + range,
-  type of place, rooms and beds, amenities, superhost). Listing cards have a photo
-  carousel, heart and rating. Results use infinite scroll and sit beside a map with price
+  type of place, rooms and beds, amenities, superhost). Listing cards have a swipeable photo
+  carousel (touch, trackpad or hover arrows), heart and rating. Results use infinite scroll and sit beside a map with price
   pins and "search as I move the map".
 - **Listing page:** 1 + 4 photo grid with a show-all modal, host and superhost badge,
   amenities, a sticky reserve card (date picker, guests, live price breakdown), reviews

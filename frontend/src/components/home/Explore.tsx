@@ -1,0 +1,48 @@
+"use client";
+
+import { useSearchParams } from "next/navigation";
+
+import { CategoryBar } from "@/components/explore/CategoryBar";
+import { GUTTER } from "@/components/explore/grid";
+import { ListingGrid } from "@/components/explore/ListingGrid";
+import { Header } from "@/components/layout/Header";
+import { FiltersButton } from "@/components/search/FiltersButton";
+import { MobileSearch } from "@/components/search/MobileSearch";
+
+import { HomeHeader } from "./HomeHeader";
+import { HomeRows } from "./HomeRows";
+
+/**
+ * "/" with no query string is the home page (tabs, big search bar, destination rows).
+ * Any query (a search, a category, map bounds, or ?all=1 from "Show all homes") is the
+ * browse view: compact header, category strip + Filters, and the results grid/map.
+ */
+export function Explore() {
+  const sp = useSearchParams();
+  if (sp.toString() === "") {
+    return (
+      <>
+        <HomeHeader />
+        <main className={`${GUTTER} flex-1 pt-2 md:pt-4`}>
+          <HomeRows />
+        </main>
+      </>
+    );
+  }
+  return (
+    <>
+      <Header exploreMobile>
+        <div className="flex items-center gap-3 px-6 pt-3 md:hidden">
+          <div className="min-w-0 flex-1">
+            <MobileSearch />
+          </div>
+          <FiltersButton compact />
+        </div>
+        <CategoryBar />
+      </Header>
+      <main className={`${GUTTER} flex-1 pt-6`}>
+        <ListingGrid />
+      </main>
+    </>
+  );
+}

@@ -208,7 +208,8 @@ def _lng_offset(offset: float, lng: float, themes: list[str]) -> float:
     """
     if "beach" not in themes:
         return offset
-    return abs(offset) if lng < 78 else -abs(offset)
+    inland = max(abs(offset), 0.005)  # at least ~500 m from the shoreline point
+    return inland if lng < 78 else -inland
 
 
 @cache

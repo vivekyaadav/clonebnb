@@ -92,3 +92,31 @@ body {
   background: #ececec;
   color: #121212 !important;
 }
+
+/* MapLibre's built-in controls (zoom buttons, attribution) in dark mode. The extra
+   .maplibregl-map keeps these ahead of maplibre-gl.css, which loads after this file. */
+.dark .maplibregl-map .maplibregl-ctrl-group {
+  background: #27272a;
+  box-shadow: 0 0 0 1px #3f3f46, 0 2px 6px rgb(0 0 0 / 0.5);
+}
+.dark .maplibregl-map .maplibregl-ctrl-group button + button {
+  border-top-color: #3f3f46;
+}
+.dark .maplibregl-map .maplibregl-ctrl-group button:not(:disabled):hover {
+  background-color: #3f3f46;
+}
+.dark .maplibregl-map .maplibregl-ctrl button .maplibregl-ctrl-icon,
+.dark .maplibregl-map .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
+}
+.dark .maplibregl-map .maplibregl-ctrl-attrib,
+.dark .maplibregl-map .maplibregl-ctrl-attrib.maplibregl-compact {
+  background-color: rgb(24 24 27 / 0.85);
+  color: #d4d4d8;
+}
+.dark .maplibregl-map .maplibregl-ctrl-attrib a {
+  color: #d4d4d8;
+}
+.dark .maplibregl-map .maplibregl-ctrl-attrib.maplibregl-compact-show {
+  box-shadow: 0 0 0 1px #3f3f46;
+}

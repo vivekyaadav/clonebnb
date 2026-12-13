@@ -13,8 +13,9 @@ import { useSearchFilters } from "./useSearchFilters";
 
 type Step = "where" | "when" | "who";
 
-/** Mobile: "Where to?" pill that opens a full-screen, step-by-step search. */
-export function MobileSearch() {
+/** Mobile: "Where to?" pill that opens a full-screen, step-by-step search.
+ *  `home` = the home page's single-line "Start your search" pill. */
+export function MobileSearch({ home = false }: { home?: boolean }) {
   const { filters, update } = useSearchFilters();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<Step>("where");
@@ -52,11 +53,19 @@ export function MobileSearch() {
         onClick={start}
         className="flex w-full items-center gap-4 rounded-full border border-zinc-200 bg-white px-5 py-2.5 text-left shadow-[0_3px_10px_rgba(0,0,0,0.1)] dark:border-zinc-700 dark:bg-zinc-800 dark:shadow-black/40"
       >
-        <Search size={20} />
-        <span className="min-w-0">
-          <span className="block truncate text-sm font-semibold">{filters.q ?? "Where to?"}</span>
-          <span className="block truncate text-xs text-zinc-500 dark:text-zinc-400">{summary}</span>
-        </span>
+        {home ? (
+          <span className="flex w-full items-center justify-center gap-2 py-1.5 text-sm font-semibold">
+            <Search size={16} strokeWidth={2.5} /> Start your search
+          </span>
+        ) : (
+          <>
+            <Search size={20} />
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-semibold">{filters.q ?? "Where to?"}</span>
+              <span className="block truncate text-xs text-zinc-500 dark:text-zinc-400">{summary}</span>
+            </span>
+          </>
+        )}
       </button>
       <Modal open={open} onClose={() => setOpen(false)} size="full" title="Stays">
         <div className="flex min-h-full flex-col bg-zinc-100 dark:bg-zinc-800">

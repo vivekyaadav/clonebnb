@@ -2,31 +2,76 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import type { Photo } from "@/lib/api";
 
-/** Card image carousel: arrows on hover, dots, slide via translateX. Only the current
- *  and next photos are mounted so a grid of 24 cards doesn't load 144 images. */
-export function PhotoCarousel({ photos, alt, priority }: { photos: Photo[]; alt: string; priority?: boolean }) {
+const MAX_DOTS = 5;
+
+/**
+ * Card image carousel. The track is a native horizontal scroller with scroll-snap,
+ * so it swipes on touch screens and with a trackpad's two-finger swipe; the hover
+ * arrows just scroll it by one photo. `overscroll-x-contain` stops a swipe at the
+ * last photo from scrolling a surrounding row or navigating back in the browser.
+ *
+ * Only photos up to one past the furthest one reached are mounted, so a grid of
+ * cards doesn't download every photo up front.
+ */
+export function PhotoCarousel({
+  photos,
+  alt,
+  priority,
+  sizes = "(max-width: 550px) 100vw, (max-width: 950px) 50vw, (max-width: 1640px) 25vw, 20vw",
+  rounded = "rounded-xl",
+  aspect = "aspect-[20/19]",
+}: {
+  photos: Photo[];
+  alt: string;
+  priority?: boolean;
+  sizes?: string;
+  rounded?: string;
+  aspect?: string;
+}) {
+  const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
+  const [reached, setReached] = useState(0);
+
+  const onScroll = () => {
+    const el = track.current;
+    if (!el || !el.clientWidth) return;
+    const i = Math.round(el.scrollLeft / el.clientWidth);
+    setIndex(i);
+    setReached((r) => Math.max(r, i));
+  };
   const go = (e: React.MouseEvent, delta: number) => {
     e.preventDefault(); // the card is a link
     e.stopPropagation();
-    setIndex((i) => Math.min(photos.length - 1, Math.max(0, i + delta)));
+    const el = track.current;
+    if (!el) return;
+    setReached((r) => Math.max(r, index + delta)); // mount the target before it slides in
+    el.scrollTo({ left: (index + delta) * el.clientWidth, behavior: "smooth" });
   };
 
+  // Airbnb-style dots: at most 5, the window slides along with the current photo.
+  const first = Math.min(Math.max(0, index - 2), Math.max(0, photos.length - MAX_DOTS));
+  const dots = photos.slice(first, first + MAX_DOTS);
+
   return (
-    <div className="group/carousel relative aspect-[20/19] overflow-hidden rounded-xl bg-zinc-100 dark:bg-zinc-800">
-      <div className="flex h-full transition-transform duration-300 ease-out" style={{ transform: `translateX(-${index * 100}%)` }}>
+    <div className={`group/carousel relative ${aspect} overflow-hidden ${rounded} bg-zinc-100 dark:bg-zinc-800`}>
+      <div
+        ref={track}
+        onScroll={onScroll}
+        className="flex h-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         {photos.map((p, i) => (
-          <div key={p.id} className="relative h-full w-full shrink-0">
-            {Math.abs(i - index) <= 1 && (
+          <div key={p.id} className="relative h-full w-full shrink-0 snap-start snap-always">
+            {i <= reached + 1 && (
               <Image
                 src={p.object_key}
                 alt={`${alt} — photo ${i + 1}`}
                 fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1440px) 25vw, 20vw"
+                sizes={sizes}
+                draggable={false}
                 className="object-cover"
                 priority={priority && i === 0}
               />
@@ -36,30 +81,38 @@ export function PhotoCarousel({ photos, alt, priority }: { photos: Photo[]; alt:
       </div>
       {index > 0 && (
         <button
+          type="button"
           onClick={(e) => go(e, -1)}
           aria-label="Previous photo"
-          className="absolute left-3 top-1/2 hidden -translate-y-1/2 rounded-full bg-white/90 p-1.5 text-zinc-900 shadow hover:scale-105 hover:bg-white group-hover/carousel:block"
+          className="absolute left-3 top-1/2 hidden -translate-y-1/2 rounded-full bg-white/90 p-1.5 text-zinc-900 shadow hover:scale-105 hover:bg-white [@media(hover:hover)]:group-hover/carousel:block"
         >
           <ChevronLeft size={14} strokeWidth={3} />
         </button>
       )}
       {index < photos.length - 1 && (
         <button
+          type="button"
           onClick={(e) => go(e, 1)}
           aria-label="Next photo"
-          className="absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-full bg-white/90 p-1.5 text-zinc-900 shadow hover:scale-105 hover:bg-white group-hover/carousel:block"
+          className="absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-full bg-white/90 p-1.5 text-zinc-900 shadow hover:scale-105 hover:bg-white [@media(hover:hover)]:group-hover/carousel:block"
         >
           <ChevronRight size={14} strokeWidth={3} />
         </button>
       )}
-      <div className="pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1">
-        {photos.slice(0, 5).map((p, i) => (
-          <span
-            key={p.id}
-            className={`h-1.5 w-1.5 rounded-full ${i === Math.min(index, 4) ? "bg-white" : "bg-white/60"}`}
-          />
-        ))}
-      </div>
+      {photos.length > 1 && (
+        <div className="pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1">
+          {dots.map((p, k) => {
+            const i = first + k;
+            const edge = (k === 0 && first > 0) || (k === dots.length - 1 && first + MAX_DOTS < photos.length);
+            return (
+              <span
+                key={p.id}
+                className={`rounded-full transition-all ${edge ? "h-1 w-1" : "h-1.5 w-1.5"} ${i === index ? "bg-white" : "bg-white/60"}`}
+              />
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

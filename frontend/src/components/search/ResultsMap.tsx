@@ -148,7 +148,7 @@ export function ResultsMap({
   return (
     <div className="relative h-full w-full overflow-hidden bg-zinc-100 md:rounded-xl dark:bg-zinc-800">
       <div ref={container} className="h-full w-full" />
-      <label className="absolute left-1/2 top-4 flex -translate-x-1/2 cursor-pointer items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold shadow-md dark:bg-zinc-900">
+      <label className="absolute left-1/2 top-4 flex -translate-x-1/2 cursor-pointer items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold shadow-md dark:bg-zinc-900 dark:shadow-black/50 dark:ring-1 dark:ring-zinc-700">
         <input type="checkbox" checked={searchAsMove} onChange={(e) => setSearchAsMove(e.target.checked)} className="h-4 w-4 accent-zinc-900 dark:accent-zinc-100" />
         Search as I move the map
       </label>
@@ -158,7 +158,7 @@ export function ResultsMap({
             type="button"
             aria-label="Close"
             onClick={() => setSelectedId(null)}
-            className="absolute right-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-white text-zinc-900 shadow"
+            className="absolute right-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-white text-zinc-900 shadow dark:bg-zinc-800 dark:text-zinc-100"
           >
             <X size={14} />
           </button>

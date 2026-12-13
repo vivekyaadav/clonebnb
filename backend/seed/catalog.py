@@ -198,7 +198,7 @@ DESTINATIONS = [
         "Goa",
         "Goa",
         15.5527,
-        73.7517,
+        73.7800,  # inland of Calangute: Goa's coast runs diagonally here
         ["beach", "pool"],
         ["Anjuna", "Candolim", "Assagao", "Palolem"],
     ),
