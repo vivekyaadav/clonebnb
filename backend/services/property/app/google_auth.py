@@ -59,8 +59,13 @@ class GoogleLoginError(Exception):
 
 
 def get_google_transport() -> httpx.BaseTransport | None:
-    """Real network by default; tests override this with an httpx.MockTransport."""
-    return None
+    """Real network by default; tests override this with an httpx.MockTransport.
+
+    IPv4 only (binding to 0.0.0.0): Google's endpoints also resolve to IPv6 addresses,
+    and on a host without an IPv6 route a connection attempt there fails with "Network
+    is unreachable". One retry covers a dropped connection.
+    """
+    return httpx.HTTPTransport(local_address="0.0.0.0", retries=1)
 
 
 def _safe_next(next_url: str | None) -> str:
